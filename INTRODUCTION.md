@@ -56,3 +56,24 @@ Students, educators, artists, photographers, writers, musicians, developers, blo
 Make copyright and licensing easy to understand for non-lawyers, reduce accidental infringement, and encourage open sharing through Creative Commons.
 
 > LICENSIA provides educational information, not legal advice.
+
+---
+
+## Prompt 3 — Problem Statement
+
+**Many people reuse online images, videos, and music without knowing copyright rules.**
+
+The internet makes it effortless to find, download, and share content. A photo for a school project, a song in a video, a clip in a presentation, or an image on a blog — all of it is usually protected by copyright, even when it is publicly visible and free to view.
+
+Most people never learned what copyright allows. They assume that "public" means "free to use", that crediting the creator is enough, or that small or personal uses do not count. In reality:
+
+- **Images** are copied into slides, posts, and websites without permission or a license.
+- **Videos** are re-uploaded, clipped, and edited without knowing the rules.
+- **Music** is used as background audio without checking the license or attribution terms.
+
+This gap in knowledge leads to accidental infringement, content takedowns, account strikes, legal risk, and lost income for creators. It also discourages people from sharing their own work openly, because they do not understand how to protect it or license it on their own terms.
+
+**The core problem:** people are expected to follow copyright rules they were never taught, using tools and platforms that rarely explain them.
+
+**How LICENSIA addresses it:** teach the rules in plain language, explain what each license allows, help users check whether content can be reused, and show exactly how to credit creators correctly — so fewer people infringe by accident.
+
