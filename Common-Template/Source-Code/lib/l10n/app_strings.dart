@@ -129,6 +129,75 @@ class AppStrings {
 
   String get navAccount => _s('Account', 'கணக்கு');
 
+  // Search
+  String get searchTooltip => _s('Search', 'தேடு');
+
+  String get searchTitle => _s('Search LICENSIA', 'LICENSIA-வில் தேடுங்கள்');
+
+  String get searchHint => _s(
+    'Search lessons, licenses and legal terms',
+    'பாடங்கள், உரிமங்கள் மற்றும் சட்டச் சொற்களைத் தேடுங்கள்',
+  );
+
+  String get searchIntroTitle =>
+      _s('Find what you need', 'உங்களுக்குத் தேவையானதைக் கண்டறியுங்கள்');
+
+  String get searchIntroBody => _s(
+    'Search every lesson, Creative Commons license and copyright term in '
+        'English or Tamil.',
+    'ஒவ்வொரு பாடம், கிரியேட்டிவ் காமன்ஸ் உரிமம் மற்றும் பதிப்புரிமைச் '
+        'சொல்லையும் ஆங்கிலம் அல்லது தமிழில் தேடுங்கள்.',
+  );
+
+  String searchCoverage(int lessons, int licenses, int terms) => _s(
+    '$lessons lessons · $licenses licenses · $terms legal terms',
+    '$lessons பாடங்கள் · $licenses உரிமங்கள் · $terms சட்டச் சொற்கள்',
+  );
+
+  String get searchTry => _s('Try searching for', 'இவற்றைத் தேடிப் பாருங்கள்');
+
+  String get searchSuggestionFairUse => _s('Fair use', 'நியாயமான பயன்பாடு');
+
+  String get searchSuggestionPublicDomain => _s('Public domain', 'பொது உரிமை');
+
+  String get searchFilterAll => _s('All', 'அனைத்தும்');
+
+  String get searchCategoryLessons => _s('Lessons', 'பாடங்கள்');
+
+  String get searchCategoryLicenses => _s('Licenses', 'உரிமங்கள்');
+
+  String get searchCategoryLegalTerms => _s('Legal terms', 'சட்டச் சொற்கள்');
+
+  String get searchCategoryLesson => _s('Lesson', 'பாடம்');
+
+  String get searchCategoryLicense => _s('License', 'உரிமம்');
+
+  String get searchCategoryLegalTerm => _s('Legal term', 'சட்டச் சொல்');
+
+  String searchResultsCount(int count) => count == 1
+      ? _s('1 result', '1 முடிவு')
+      : _s('$count results', '$count முடிவுகள்');
+
+  String get searchNoResultsTitle =>
+      _s('No matches found', 'பொருத்தங்கள் எதுவும் இல்லை');
+
+  String get searchNoResultsBody => _s(
+    'Try a shorter word, check the spelling, or search for a different topic.',
+    'சிறிய சொல்லை முயற்சிக்கவும், எழுத்துப்பிழையைச் சரிபார்க்கவும் '
+        'அல்லது வேறு தலைப்பைத் தேடவும்.',
+  );
+
+  String get searchClear => _s('Clear search', 'தேடலை அழி');
+
+  String get searchMatch => _s('Search match', 'தேடல் பொருத்தம்');
+
+  String get searchCtaTitle => _s('Search LICENSIA', 'LICENSIA-வில் தேடுங்கள்');
+
+  String get searchCtaSubtitle => _s(
+    'Find lessons, licenses and legal terms fast.',
+    'பாடங்கள், உரிமங்கள் மற்றும் சட்டச் சொற்களை விரைவாகக் கண்டறியுங்கள்.',
+  );
+
   // Account
   String get accountTitle => _s('Your account', 'உங்கள் கணக்கு');
 

@@ -6,6 +6,7 @@ import '../widgets/language_menu_button.dart';
 import 'account_tab.dart';
 import 'dashboard_tab.dart';
 import 'learn_tab.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,16 +30,25 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         titleSpacing: 20,
         title: const BrandLockup(markSize: 32),
-        actions: const [LanguageMenuButton()],
+        actions: [
+          IconButton(
+            tooltip: strings.searchTooltip,
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
+            ),
+          ),
+          const LanguageMenuButton(),
+        ],
       ),
       body: switch (_index) {
         0 => DashboardTab(onOpenLearn: _openLearn),
         1 => const LearnTab(),
         2 => _SectionPlaceholder(
-            icon: Icons.balance_rounded,
-            title: strings.licensesTitle,
-            message: strings.licensesMessage,
-          ),
+          icon: Icons.balance_rounded,
+          title: strings.licensesTitle,
+          message: strings.licensesMessage,
+        ),
         _ => const AccountTab(),
       },
       bottomNavigationBar: NavigationBar(

@@ -10,8 +10,41 @@ import '../utils/learning_visuals.dart';
 import 'lesson_screen.dart';
 
 /// Plain-language copyright glossary with real-world examples.
-class CopyrightBasicsScreen extends StatelessWidget {
-  const CopyrightBasicsScreen({super.key});
+class CopyrightBasicsScreen extends StatefulWidget {
+  const CopyrightBasicsScreen({super.key, this.focusTermId});
+
+  /// When set, the screen scrolls to this term and highlights it.
+  final String? focusTermId;
+
+  @override
+  State<CopyrightBasicsScreen> createState() => _CopyrightBasicsScreenState();
+}
+
+class _CopyrightBasicsScreenState extends State<CopyrightBasicsScreen> {
+  final Map<String, GlobalKey> _termKeys = {};
+  String? _highlightedTermId;
+
+  @override
+  void initState() {
+    super.initState();
+    _highlightedTermId = widget.focusTermId;
+    if (_highlightedTermId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToMatch());
+    }
+  }
+
+  void _scrollToMatch() {
+    final id = _highlightedTermId;
+    if (!mounted || id == null) return;
+    final targetContext = _termKeys[id]?.currentContext;
+    if (targetContext == null) return;
+    Scrollable.ensureVisible(
+      targetContext,
+      alignment: 0.08,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   void _startFirstLesson(BuildContext context) {
     final module = moduleForId(LearningModuleId.copyrightBasics);
@@ -174,10 +207,16 @@ class CopyrightBasicsScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     for (var i = 0; i < kCopyrightTerms.length; i++)
                       Padding(
+                        key: _termKeys.putIfAbsent(
+                          kCopyrightTerms[i].id,
+                          () => GlobalKey(),
+                        ),
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _TermCard(
                           term: kCopyrightTerms[i],
                           color: copyrightTermColor(i),
+                          highlighted:
+                              kCopyrightTerms[i].id == _highlightedTermId,
                         ),
                       ),
                     const SizedBox(height: 12),
@@ -274,10 +313,15 @@ class _RuleRow extends StatelessWidget {
 }
 
 class _TermCard extends StatelessWidget {
-  const _TermCard({required this.term, required this.color});
+  const _TermCard({
+    required this.term,
+    required this.color,
+    this.highlighted = false,
+  });
 
   final CopyrightTerm term;
   final Color color;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -287,12 +331,53 @@ class _TermCard extends StatelessWidget {
     final languageCode = strings.locale.languageCode;
 
     return Card(
-      color: scheme.surfaceContainerLow,
+      color: highlighted
+          ? color.withValues(alpha: 0.1)
+          : scheme.surfaceContainerLow,
+      shape: highlighted
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(color: color, width: 2),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (highlighted) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.search_rounded, size: 15, color: color),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          strings.searchMatch,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

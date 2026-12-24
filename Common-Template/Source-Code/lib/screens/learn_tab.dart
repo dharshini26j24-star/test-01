@@ -16,6 +16,7 @@ import 'creative_commons_screen.dart';
 import 'lesson_screen.dart';
 import 'public_domain_guide_screen.dart';
 import 'quiz_hub_screen.dart';
+import 'search_screen.dart';
 import 'tasl_guide_screen.dart';
 
 class LearnTab extends StatelessWidget {
@@ -39,6 +40,8 @@ class LearnTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const _SearchBanner(),
+                const SizedBox(height: 20),
                 if (result == null)
                   const _AssessmentIntro()
                 else
@@ -98,6 +101,72 @@ List<LearningModule> _orderedModules(
     if (!ordered.contains(module)) ordered.add(module);
   }
   return ordered;
+}
+
+class _SearchBanner extends StatelessWidget {
+  const _SearchBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+
+    return Card(
+      color: scheme.secondaryContainer.withValues(alpha: 0.55),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const SearchScreen())),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.search_rounded,
+                  color: scheme.onSecondaryContainer,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.searchCtaTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      strings.searchCtaSubtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _AssessmentIntro extends StatelessWidget {

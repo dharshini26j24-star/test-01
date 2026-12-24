@@ -12,8 +12,43 @@ import 'lesson_screen.dart';
 enum _CompareTone { positive, negative, neutral }
 
 /// Comparison guide for all six main Creative Commons licences.
-class CreativeCommonsGuideScreen extends StatelessWidget {
-  const CreativeCommonsGuideScreen({super.key});
+class CreativeCommonsGuideScreen extends StatefulWidget {
+  const CreativeCommonsGuideScreen({super.key, this.focusLicenseId});
+
+  /// When set, the screen scrolls to this licence and highlights it.
+  final String? focusLicenseId;
+
+  @override
+  State<CreativeCommonsGuideScreen> createState() =>
+      _CreativeCommonsGuideScreenState();
+}
+
+class _CreativeCommonsGuideScreenState
+    extends State<CreativeCommonsGuideScreen> {
+  final Map<String, GlobalKey> _licenseKeys = {};
+  String? _highlightedLicenseId;
+
+  @override
+  void initState() {
+    super.initState();
+    _highlightedLicenseId = widget.focusLicenseId;
+    if (_highlightedLicenseId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToMatch());
+    }
+  }
+
+  void _scrollToMatch() {
+    final id = _highlightedLicenseId;
+    if (!mounted || id == null) return;
+    final targetContext = _licenseKeys[id]?.currentContext;
+    if (targetContext == null) return;
+    Scrollable.ensureVisible(
+      targetContext,
+      alignment: 0.08,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   void _openModule(BuildContext context) {
     final module = moduleForId(LearningModuleId.creativeCommons);
@@ -140,10 +175,16 @@ class CreativeCommonsGuideScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     for (var i = 0; i < kCcLicenses.length; i++)
                       Padding(
+                        key: _licenseKeys.putIfAbsent(
+                          kCcLicenses[i].id,
+                          () => GlobalKey(),
+                        ),
                         padding: const EdgeInsets.only(bottom: 14),
                         child: _LicenseCard(
                           license: kCcLicenses[i],
                           color: ccLicenseColor(i),
+                          highlighted:
+                              kCcLicenses[i].id == _highlightedLicenseId,
                         ),
                       ),
                     const SizedBox(height: 6),
@@ -625,10 +666,15 @@ class _MiniCode extends StatelessWidget {
 }
 
 class _LicenseCard extends StatelessWidget {
-  const _LicenseCard({required this.license, required this.color});
+  const _LicenseCard({
+    required this.license,
+    required this.color,
+    this.highlighted = false,
+  });
 
   final CcLicense license;
   final Color color;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -639,12 +685,53 @@ class _LicenseCard extends StatelessWidget {
     final fullName = license.fullName.resolve(languageCode);
 
     return Card(
-      color: scheme.surfaceContainerLow,
+      color: highlighted
+          ? color.withValues(alpha: 0.1)
+          : scheme.surfaceContainerLow,
+      shape: highlighted
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(color: color, width: 2),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (highlighted) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.search_rounded, size: 15, color: color),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          strings.searchMatch,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

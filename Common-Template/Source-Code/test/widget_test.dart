@@ -193,6 +193,200 @@ void main() {
     );
   });
 
+  testWidgets('search finds lessons, licenses and legal terms', (tester) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search LICENSIA'), findsOneWidget);
+    expect(find.text('Find what you need'), findsOneWidget);
+    expect(
+      find.text('11 lessons · 6 licenses · 12 legal terms'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(ActionChip, 'Fair use'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byType(TextField), 'fair use');
+    await tester.pumpAndSettle();
+    expect(find.text('4 results'), findsOneWidget);
+    expect(find.text('Fair Use in Practice'), findsOneWidget);
+    expect(find.text('The Four Fair Use Factors'), findsOneWidget);
+    expect(find.text('Fair use / fair dealing'), findsOneWidget);
+    expect(find.text('Lesson'), findsNWidgets(3));
+    expect(find.text('Legal term'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'Legal terms'));
+    expect(find.text('1 result'), findsOneWidget);
+    expect(find.text('Fair use / fair dealing'), findsOneWidget);
+    expect(find.text('Fair Use in Practice'), findsNothing);
+
+    await _tapVisible(tester, find.text('Fair use / fair dealing'));
+    expect(find.text('Search match'), findsOneWidget);
+    expect(find.text('Fair use / fair dealing'), findsOneWidget);
+    expect(find.text('Fair use / fair dealing').hitTestable(), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Fair use / fair dealing')).dy,
+      lessThan(400),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Search LICENSIA'), findsOneWidget);
+    expect(find.text('1 result'), findsOneWidget);
+    expect(find.text('Fair use / fair dealing'), findsOneWidget);
+
+    await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'All'));
+    expect(find.text('4 results'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Find what you need'), findsOneWidget);
+
+    await _tapVisible(tester, find.widgetWithText(ActionChip, 'CC BY-SA'));
+    expect(
+      find.text('Creative Commons Attribution-ShareAlike'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byType(Card), matching: find.text('CC BY-SA')),
+      findsOneWidget,
+    );
+
+    await _tapVisible(
+      tester,
+      find.text('Creative Commons Attribution-ShareAlike'),
+    );
+    expect(find.text('Search match'), findsOneWidget);
+    expect(
+      find.text('Creative Commons Attribution-ShareAlike'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getTopLeft(find.text('Creative Commons Attribution-ShareAlike'))
+          .dy,
+      lessThan(400),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'TASL');
+    await tester.pumpAndSettle();
+    expect(find.text('The TASL Attribution Formula'), findsOneWidget);
+    await _tapVisible(tester, find.text('The TASL Attribution Formula'));
+    expect(find.text('The TASL Attribution Formula'), findsOneWidget);
+    expect(find.text('Giving Credit'), findsOneWidget);
+    expect(
+      find.textContaining('Use Title, Author, Source and License'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'zzzzzz');
+    await tester.pumpAndSettle();
+    expect(find.text('0 results'), findsOneWidget);
+    expect(find.text('No matches found'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(
+      tester,
+      find.widgetWithText(OutlinedButton, 'Clear search'),
+    );
+    expect(find.text('Find what you need'), findsOneWidget);
+  });
+
+  testWidgets('search fits a narrow phone in Tamil', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('LICENSIA-வில் தேடுங்கள்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('LICENSIA-வில் தேடுங்கள்'));
+    expect(find.text('உங்களுக்குத் தேவையானதைக் கண்டறியுங்கள்'), findsOneWidget);
+    expect(
+      find.text('11 பாடங்கள் · 6 உரிமங்கள் · 12 சட்டச் சொற்கள்'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(ActionChip, 'நியாயமான பயன்பாடு'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byType(TextField), 'நியாயமான பயன்பாடு');
+    await tester.pumpAndSettle();
+    expect(find.text('4 முடிவுகள்'), findsOneWidget);
+    expect(find.text('நடைமுறையில் நியாயமான பயன்பாடு'), findsOneWidget);
+    expect(find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'பாடங்கள்'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'உரிமங்கள்'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'சட்டச் சொற்கள்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(
+      tester,
+      find.widgetWithText(ChoiceChip, 'சட்டச் சொற்கள்'),
+    );
+    expect(find.text('1 முடிவு'), findsOneWidget);
+    expect(find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(
+      tester,
+      find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை'),
+    );
+    expect(find.text('தேடல் பொருத்தம்'), findsOneWidget);
+    expect(find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை')).dy,
+      lessThan(400),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('1 முடிவு'), findsOneWidget);
+    expect(find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை'), findsOneWidget);
+  });
+
   testWidgets('initial assessment builds a personalized learning path', (
     tester,
   ) async {
