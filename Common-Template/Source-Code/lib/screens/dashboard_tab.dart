@@ -22,7 +22,8 @@ class DashboardTab extends StatelessWidget {
     final progress = ProgressScope.of(context);
     final result = assessment.result;
     final recommendations =
-        result?.nextTopics(progress.completedTopics) ?? const <AssessmentTopic>[];
+        result?.nextTopics(progress.completedTopics) ??
+        const <AssessmentTopic>[];
 
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -108,6 +109,10 @@ class _StatsGrid extends StatelessWidget {
         progressValue: progress.totalTopics == 0
             ? 0
             : progress.completedCount / progress.totalTopics,
+        footnote: strings.dashboardLessonsCompleted(
+          progress.completedLessonCount,
+          progress.totalLessons,
+        ),
       ),
       _StatCard(
         icon: Icons.local_fire_department_rounded,
@@ -117,17 +122,15 @@ class _StatsGrid extends StatelessWidget {
         caption: progress.activeToday
             ? strings.streakActiveToday
             : (progress.currentStreak > 0
-                ? strings.streakKeepGoing
-                : strings.streakStartToday),
+                  ? strings.streakKeepGoing
+                  : strings.streakStartToday),
         footnote: strings.dashboardLongestStreak(progress.longestStreak),
       ),
       _StatCard(
         icon: Icons.quiz_rounded,
         color: AppTheme.indigo,
         label: strings.dashboardQuizScore,
-        value: result == null
-            ? '—'
-            : '${result.score} / ${result.total}',
+        value: result == null ? '—' : '${result.score} / ${result.total}',
         caption: result == null
             ? strings.dashboardNotTaken
             : strings.dashboardBestScore(bestScore, result.total),
@@ -145,8 +148,7 @@ class _StatsGrid extends StatelessWidget {
           spacing: spacing,
           runSpacing: spacing,
           children: [
-            for (final card in cards)
-              SizedBox(width: cardWidth, child: card),
+            for (final card in cards) SizedBox(width: cardWidth, child: card),
           ],
         );
       },
@@ -497,10 +499,7 @@ class _RecommendationsSection extends StatelessWidget {
           for (final topic in shown)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: _RecommendationCard(
-                topic: topic,
-                onTap: onOpenLearn,
-              ),
+              child: _RecommendationCard(topic: topic, onTap: onOpenLearn),
             ),
           if (recommendations.length > shown.length)
             Align(
@@ -662,11 +661,7 @@ class _QuizHistoryRow extends StatelessWidget {
 }
 
 class _IconBadge extends StatelessWidget {
-  const _IconBadge({
-    required this.icon,
-    required this.color,
-    this.size = 44,
-  });
+  const _IconBadge({required this.icon, required this.color, this.size = 44});
 
   final IconData icon;
   final Color color;

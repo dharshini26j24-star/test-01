@@ -1,35 +1,71 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/learning_content.dart';
 import '../l10n/app_strings.dart';
 import '../models/assessment.dart';
+import '../models/learning.dart';
 import '../services/assessment_scope.dart';
 import '../services/progress_scope.dart';
 import '../services/progress_service.dart';
+import '../utils/learning_visuals.dart';
 import 'assessment_screen.dart';
+import 'lesson_screen.dart';
 
 class LearnTab extends StatelessWidget {
   const LearnTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final service = AssessmentScope.of(context);
+    final result = AssessmentScope.of(context).result;
     final progress = ProgressScope.of(context);
-    final result = service.result;
 
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: result == null
-                ? const _AssessmentIntro()
-                : _PersonalizedPath(result: result, progress: progress),
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (result == null)
+                  const _AssessmentIntro()
+                else
+                  _PathSummary(result: result),
+                const SizedBox(height: 26),
+                _ModulesHeader(
+                  modules: kLearningModules.length,
+                  lessons: kAllLessons.length,
+                ),
+                const SizedBox(height: 14),
+                for (final module in _orderedModules(result))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _ModuleCard(
+                      module: module,
+                      result: result,
+                      progress: progress,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+List<LearningModule> _orderedModules(AssessmentResult? result) {
+  if (result == null) return kLearningModules;
+  final ordered = <LearningModule>[];
+  for (final topic in result.recommendedTopics) {
+    ordered.add(moduleForTopic(topic));
+  }
+  for (final module in kLearningModules) {
+    if (!ordered.contains(module)) ordered.add(module);
+  }
+  return ordered;
 }
 
 class _AssessmentIntro extends StatelessWidget {
@@ -44,21 +80,20 @@ class _AssessmentIntro extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: 16),
         Container(
-          width: 96,
-          height: 96,
+          width: 88,
+          height: 88,
           decoration: BoxDecoration(
             color: scheme.primaryContainer.withValues(alpha: 0.6),
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.quiz_rounded,
-            size: 48,
+            size: 44,
             color: scheme.onPrimaryContainer,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         Text(
           strings.assessmentTitle,
           textAlign: TextAlign.center,
@@ -84,7 +119,7 @@ class _AssessmentIntro extends StatelessWidget {
             height: 1.4,
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
         FilledButton.icon(
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const AssessmentScreen()),
@@ -97,14 +132,10 @@ class _AssessmentIntro extends StatelessWidget {
   }
 }
 
-class _PersonalizedPath extends StatelessWidget {
-  const _PersonalizedPath({
-    required this.result,
-    required this.progress,
-  });
+class _PathSummary extends StatelessWidget {
+  const _PathSummary({required this.result});
 
   final AssessmentResult result;
-  final ProgressService progress;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +147,23 @@ class _PersonalizedPath extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          strings.personalizedLearningTitle,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          allCorrect
+              ? strings.allCorrectMessage
+              : strings.personalizedLearningIntro,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 14),
         Card(
           color: scheme.surfaceContainerLow,
           child: Padding(
@@ -184,62 +232,16 @@ class _PersonalizedPath extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 24),
-        Text(
-          strings.personalizedLearningTitle,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          allCorrect
-              ? strings.allCorrectMessage
-              : strings.personalizedLearningIntro,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 14),
-        for (final topic in result.recommendedTopics)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _TopicCard(
-              topic: topic,
-              completed: progress.isTopicCompleted(topic),
-              onToggle: () => progress.setTopicCompleted(
-                topic,
-                !progress.isTopicCompleted(topic),
-              ),
-            ),
-          ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AssessmentScreen()),
-            ),
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text(strings.retakeAssessment),
-          ),
-        ),
       ],
     );
   }
 }
 
-class _TopicCard extends StatelessWidget {
-  const _TopicCard({
-    required this.topic,
-    required this.completed,
-    required this.onToggle,
-  });
+class _ModulesHeader extends StatelessWidget {
+  const _ModulesHeader({required this.modules, required this.lessons});
 
-  final AssessmentTopic topic;
-  final bool completed;
-  final VoidCallback onToggle;
+  final int modules;
+  final int lessons;
 
   @override
   Widget build(BuildContext context) {
@@ -247,51 +249,300 @@ class _TopicCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final strings = AppStrings.of(context);
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          strings.learningModulesTitle,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          strings.learningModulesSummary(modules, lessons),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ModuleCard extends StatelessWidget {
+  const _ModuleCard({
+    required this.module,
+    required this.result,
+    required this.progress,
+  });
+
+  final LearningModule module;
+  final AssessmentResult? result;
+  final ProgressService progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+    final languageCode = strings.locale.languageCode;
+    final accent = moduleColor(module.id);
+    final topic = module.topic;
+    final reviewed = topic != null && progress.isTopicCompleted(topic);
+    final recommended =
+        result != null &&
+        topic != null &&
+        result!.recommendedTopics.contains(topic) &&
+        !reviewed;
+    final completedLessons = progress.completedLessonsFor(module);
+    final moduleComplete = progress.isModuleComplete(module);
+    final ratio = module.lessons.isEmpty
+        ? 0.0
+        : completedLessons / module.lessons.length;
+
     return Card(
       color: scheme.surfaceContainerLow,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 6,
-        ),
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: scheme.primaryContainer.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(
-            Icons.school_outlined,
-            color: scheme.onPrimaryContainer,
-          ),
-        ),
-        title: Text(
-          strings.assessmentTopic(topic),
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: completed ? scheme.onSurfaceVariant : null,
-            decoration: completed ? TextDecoration.lineThrough : null,
-          ),
-        ),
-        subtitle: Text(
-          strings.assessmentTopicDescription(topic),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: scheme.onSurfaceVariant,
-            height: 1.35,
-          ),
-        ),
-        trailing: completed
-            ? IconButton.filled(
-                tooltip: strings.topicCompleted,
-                onPressed: onToggle,
-                icon: const Icon(Icons.check_rounded),
-              )
-            : IconButton.outlined(
-                tooltip: strings.markTopicCompleted,
-                onPressed: onToggle,
-                icon: const Icon(Icons.check_rounded),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(moduleIcon(module.id), color: accent, size: 25),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        module.title.resolve(languageCode),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
+                      ),
+                      if (recommended) ...[
+                        const SizedBox(height: 6),
+                        _ModuleTag(
+                          icon: Icons.auto_awesome_rounded,
+                          label: strings.moduleRecommended,
+                          color: accent,
+                        ),
+                      ],
+                      const SizedBox(height: 6),
+                      Text(
+                        module.description.resolve(languageCode),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (topic != null) ...[
+                  const SizedBox(width: 6),
+                  IconButton(
+                    tooltip: reviewed
+                        ? strings.topicCompleted
+                        : strings.markTopicCompleted,
+                    onPressed: () =>
+                        progress.setTopicCompleted(topic, !reviewed),
+                    icon: Icon(
+                      reviewed
+                          ? Icons.check_circle_rounded
+                          : Icons.check_circle_outline_rounded,
+                    ),
+                    style: reviewed
+                        ? IconButton.styleFrom(
+                            backgroundColor: scheme.primary,
+                            foregroundColor: scheme.onPrimary,
+                          )
+                        : IconButton.styleFrom(
+                            foregroundColor: scheme.onSurfaceVariant,
+                            side: BorderSide(color: scheme.outlineVariant),
+                          ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    strings.moduleLessonsProgress(
+                      completedLessons,
+                      module.lessons.length,
+                    ),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (moduleComplete)
+                  _ModuleTag(
+                    icon: Icons.verified_rounded,
+                    label: strings.moduleComplete,
+                    color: scheme.primary,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: ratio,
+                minHeight: 6,
+                color: accent,
+                backgroundColor: accent.withValues(alpha: 0.16),
               ),
+            ),
+            const SizedBox(height: 10),
+            Divider(height: 1, color: scheme.outlineVariant),
+            for (var i = 0; i < module.lessons.length; i++)
+              _LessonRow(
+                module: module,
+                lesson: module.lessons[i],
+                number: i + 1,
+                completed: progress.isLessonCompleted(module.lessons[i].id),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ModuleTag extends StatelessWidget {
+  const _ModuleTag({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Wrap(
+        spacing: 5,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Icon(icon, size: 14, color: color),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LessonRow extends StatelessWidget {
+  const _LessonRow({
+    required this.module,
+    required this.lesson,
+    required this.number,
+    required this.completed,
+  });
+
+  final LearningModule module;
+  final Lesson lesson;
+  final int number;
+  final bool completed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+    final languageCode = strings.locale.languageCode;
+    final accent = moduleColor(module.id);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => LessonScreen(module: module, lesson: lesson),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: completed ? accent : accent.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: completed
+                  ? Icon(Icons.check_rounded, size: 19, color: scheme.surface)
+                  : Text(
+                      '$number',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    lesson.title.resolve(languageCode),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    strings.lessonMinutes(lesson.minutes),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+          ],
+        ),
       ),
     );
   }

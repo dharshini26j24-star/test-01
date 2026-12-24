@@ -26,28 +26,28 @@ class AppStrings {
 
   // Shared / branding
   String get tagline => _s(
-        'Creative Commons & legal awareness',
-        'கிரியேட்டிவ் காமன்ஸ் & சட்ட விழிப்புணர்வு',
-      );
+    'Creative Commons & legal awareness',
+    'கிரியேட்டிவ் காமன்ஸ் & சட்ட விழிப்புணர்வு',
+  );
 
   String get disclaimer => _s(
-        'LICENSIA provides educational information, not legal advice.',
-        'LICENSIA கல்வித் தகவலை மட்டுமே வழங்குகிறது; இது சட்ட ஆலோசனை அல்ல.',
-      );
+    'LICENSIA provides educational information, not legal advice.',
+    'LICENSIA கல்வித் தகவலை மட்டுமே வழங்குகிறது; இது சட்ட ஆலோசனை அல்ல.',
+  );
 
   // Welcome screen
   String get welcomeHeadline => _s(
-        'Create, share and reuse with confidence.',
-        'நம்பிக்கையுடன் உருவாக்குங்கள், பகிருங்கள், மீண்டும் பயன்படுத்துங்கள்.',
-      );
+    'Create, share and reuse with confidence.',
+    'நம்பிக்கையுடன் உருவாக்குங்கள், பகிருங்கள், மீண்டும் பயன்படுத்துங்கள்.',
+  );
 
   String get welcomeSubtitle => _s(
-        'LICENSIA turns copyright and content licensing into clear, practical '
-            'guidance — so you always know what you can use and how to credit it.',
-        'LICENSIA பதிப்புரிமை மற்றும் உள்ளடக்க உரிமத்தை தெளிவான, நடைமுறை '
-            'வழிகாட்டுதலாக மாற்றுகிறது — எனவே எதைப் பயன்படுத்தலாம், '
-            'எவ்வாறு நன்றி கூறுவது என்பதை எப்போதும் அறிவீர்கள்.',
-      );
+    'LICENSIA turns copyright and content licensing into clear, practical '
+        'guidance — so you always know what you can use and how to credit it.',
+    'LICENSIA பதிப்புரிமை மற்றும் உள்ளடக்க உரிமத்தை தெளிவான, நடைமுறை '
+        'வழிகாட்டுதலாக மாற்றுகிறது — எனவே எதைப் பயன்படுத்தலாம், '
+        'எவ்வாறு நன்றி கூறுவது என்பதை எப்போதும் அறிவீர்கள்.',
+  );
 
   String get getStarted => _s('Get started', 'தொடங்குங்கள்');
 
@@ -55,8 +55,7 @@ class AppStrings {
 
   String get trustFree => _s('Free to use', 'இலவசமாகப் பயன்படுத்தலாம்');
 
-  String get trustOffline =>
-      _s('Works offline', 'இணையம் இல்லாமல் செயல்படும்');
+  String get trustOffline => _s('Works offline', 'இணையம் இல்லாமல் செயல்படும்');
 
   String get trustNoAccount => _s('No account needed', 'கணக்கு தேவையில்லை');
 
@@ -66,62 +65,61 @@ class AppStrings {
       _s('Understand copyright', 'பதிப்புரிமையைப் புரிந்து கொள்ளுங்கள்');
 
   String get featureCopyrightDesc => _s(
-        'Short, plain-language lessons on copyright, fair use and the public '
-            'domain.',
-        'பதிப்புரிமை, நியாயமான பயன்பாடு மற்றும் பொது உரிமை பற்றிய '
-            'சுருக்கமான, எளிய பாடங்கள்.',
-      );
+    'Short, plain-language lessons on copyright, fair use and the public '
+        'domain.',
+    'பதிப்புரிமை, நியாயமான பயன்பாடு மற்றும் பொது உரிமை பற்றிய '
+        'சுருக்கமான, எளிய பாடங்கள்.',
+  );
 
-  String get featureLicenseTitle => _s(
-        'Choose the right license',
-        'சரியான உரிமத்தைத் தேர்வு செய்யுங்கள்',
-      );
+  String get featureLicenseTitle =>
+      _s('Choose the right license', 'சரியான உரிமத்தைத் தேர்வு செய்யுங்கள்');
 
   String get featureLicenseDesc => _s(
-        'Answer a few questions and get a Creative Commons license that fits '
-            'your work.',
-        'சில கேள்விகளுக்கு பதிலளித்து, உங்கள் படைப்பிற்கு ஏற்ற '
-            'கிரியேட்டிவ் காமன்ஸ் உரிமத்தைப் பெறுங்கள்.',
-      );
+    'Answer a few questions and get a Creative Commons license that fits '
+        'your work.',
+    'சில கேள்விகளுக்கு பதிலளித்து, உங்கள் படைப்பிற்கு ஏற்ற '
+        'கிரியேட்டிவ் காமன்ஸ் உரிமத்தைப் பெறுங்கள்.',
+  );
 
   String get featureReuseTitle =>
       _s('Reuse safely', 'பாதுகாப்பாக மீண்டும் பயன்படுத்துங்கள்');
 
   String get featureReuseDesc => _s(
-        'Check how content can be used and generate a correct attribution '
-            'every time.',
-        'உள்ளடக்கத்தை எவ்வாறு பயன்படுத்தலாம் எனப் பாருங்கள், ஒவ்வொரு '
-            'முறையும் சரியான நன்றி உரையை உருவாக்குங்கள்.',
-      );
+    'Check how content can be used and generate a correct attribution '
+        'every time.',
+    'உள்ளடக்கத்தை எவ்வாறு பயன்படுத்தலாம் எனப் பாருங்கள், ஒவ்வொரு '
+        'முறையும் சரியான நன்றி உரையை உருவாக்குங்கள்.',
+  );
 
   String get aboutSummary => _s(
-        'Understand copyright, choose a license and reuse content safely.',
-        'பதிப்புரிமையைப் புரிந்து கொள்ளுங்கள், உரிமத்தைத் தேர்வு செய்யுங்கள், '
-            'உள்ளடக்கத்தை பாதுகாப்பாக மீண்டும் பயன்படுத்துங்கள்.',
-      );
+    'Understand copyright, choose a license and reuse content safely.',
+    'பதிப்புரிமையைப் புரிந்து கொள்ளுங்கள், உரிமத்தைத் தேர்வு செய்யுங்கள், '
+        'உள்ளடக்கத்தை பாதுகாப்பாக மீண்டும் பயன்படுத்துங்கள்.',
+  );
 
   // Home & navigation
-  String get homeTitle => _s('Welcome to LICENSIA', 'LICENSIA-விற்கு வரவேற்கிறோம்');
+  String get homeTitle =>
+      _s('Welcome to LICENSIA', 'LICENSIA-விற்கு வரவேற்கிறோம்');
 
   String get homeMessage => _s(
-        'Start by exploring copyright basics or choosing a license.',
-        'பதிப்புரிமையின் அடிப்படைகளை அறியத் தொடங்குங்கள் அல்லது '
-            'உரிமத்தைத் தேர்வு செய்யுங்கள்.',
-      );
+    'Start by exploring copyright basics or choosing a license.',
+    'பதிப்புரிமையின் அடிப்படைகளை அறியத் தொடங்குங்கள் அல்லது '
+        'உரிமத்தைத் தேர்வு செய்யுங்கள்.',
+  );
 
   String get learnTitle => _s('Learn', 'கற்க');
 
   String get learnMessage => _s(
-        'Plain-language lessons on copyright and Creative Commons.',
-        'பதிப்புரிமை மற்றும் கிரியேட்டிவ் காமன்ஸ் பற்றிய எளிய பாடங்கள்.',
-      );
+    'Plain-language lessons on copyright and Creative Commons.',
+    'பதிப்புரிமை மற்றும் கிரியேட்டிவ் காமன்ஸ் பற்றிய எளிய பாடங்கள்.',
+  );
 
   String get licensesTitle => _s('Licenses', 'உரிமங்கள்');
 
   String get licensesMessage => _s(
-        'Compare licenses and find the right one for your work.',
-        'உரிமங்களை ஒப்பிட்டு, உங்கள் படைப்பிற்கு ஏற்றதைக் கண்டறியுங்கள்.',
-      );
+    'Compare licenses and find the right one for your work.',
+    'உரிமங்களை ஒப்பிட்டு, உங்கள் படைப்பிற்கு ஏற்றதைக் கண்டறியுங்கள்.',
+  );
 
   String get navHome => _s('Home', 'முகப்பு');
 
@@ -135,14 +133,16 @@ class AppStrings {
   String get accountTitle => _s('Your account', 'உங்கள் கணக்கு');
 
   String get accountSignedOutMessage => _s(
-        'Sign in or create a local account to save your licenses and progress '
-            'on this device.',
-        'இந்தச் சாதனத்தில் உங்கள் உரிமங்களையும் முன்னேற்றத்தையும் சேமிக்க '
-            'உள்நுழையுங்கள் அல்லது உள்ளூர் கணக்கை உருவாக்குங்கள்.',
-      );
+    'Sign in or create a local account to save your licenses and progress '
+        'on this device.',
+    'இந்தச் சாதனத்தில் உங்கள் உரிமங்களையும் முன்னேற்றத்தையும் சேமிக்க '
+        'உள்நுழையுங்கள் அல்லது உள்ளூர் கணக்கை உருவாக்குங்கள்.',
+  );
 
-  String get signInOrCreate =>
-      _s('Sign in or create account', 'உள்நுழையவும் அல்லது கணக்கை உருவாக்கவும்');
+  String get signInOrCreate => _s(
+    'Sign in or create account',
+    'உள்நுழையவும் அல்லது கணக்கை உருவாக்கவும்',
+  );
 
   String get signedInOnDevice =>
       _s('Signed in on this device', 'இந்தச் சாதனத்தில் உள்நுழைந்துள்ளீர்கள்');
@@ -154,27 +154,28 @@ class AppStrings {
   String get signedOut => _s('Signed out.', 'வெளியேறிவிட்டீர்கள்.');
 
   String get accountSecurityNote => _s(
-        'Your password is stored on this device only, as a salted hash. Never '
-            'share your password or recovery code.',
-        'உங்கள் கடவுச்சொல் இந்தச் சாதனத்தில் மட்டுமே, உப்பு (salt) சேர்க்கப்பட்ட '
-            'ஹாஷ் ஆகச் சேமிக்கப்படுகிறது. உங்கள் கடவுச்சொல்லையோ '
-            'மீட்டெடுப்புக் குறியீட்டையோ யாருடனும் பகிர வேண்டாம்.',
-      );
+    'Your password is stored on this device only, as a salted hash. Never '
+        'share your password or recovery code.',
+    'உங்கள் கடவுச்சொல் இந்தச் சாதனத்தில் மட்டுமே, உப்பு (salt) சேர்க்கப்பட்ட '
+        'ஹாஷ் ஆகச் சேமிக்கப்படுகிறது. உங்கள் கடவுச்சொல்லையோ '
+        'மீட்டெடுப்புக் குறியீட்டையோ யாருடனும் பகிர வேண்டாம்.',
+  );
 
   // Auth screens
-  String get authCreateTitle => _s('Create your account', 'உங்கள் கணக்கை உருவாக்குங்கள்');
+  String get authCreateTitle =>
+      _s('Create your account', 'உங்கள் கணக்கை உருவாக்குங்கள்');
 
   String get authWelcomeBack => _s('Welcome back', 'மீண்டும் வருக');
 
   String get authCreateSubtitle => _s(
-        'Save your licenses and progress on this device.',
-        'உங்கள் உரிமங்களையும் முன்னேற்றத்தையும் இந்தச் சாதனத்தில் சேமிக்கவும்.',
-      );
+    'Save your licenses and progress on this device.',
+    'உங்கள் உரிமங்களையும் முன்னேற்றத்தையும் இந்தச் சாதனத்தில் சேமிக்கவும்.',
+  );
 
   String get authLoginSubtitle => _s(
-        'Sign in to continue with your LICENSIA account.',
-        'உங்கள் LICENSIA கணக்குடன் தொடர உள்நுழையுங்கள்.',
-      );
+    'Sign in to continue with your LICENSIA account.',
+    'உங்கள் LICENSIA கணக்குடன் தொடர உள்நுழையுங்கள்.',
+  );
 
   String get emailLabel => _s('Email', 'மின்னஞ்சல்');
 
@@ -208,15 +209,17 @@ class AppStrings {
 
   String get createOne => _s('Create one', 'ஒன்றை உருவாக்குங்கள்');
 
-  String get recoveryTitle =>
-      _s('Save your recovery code', 'உங்கள் மீட்டெடுப்புக் குறியீட்டைச் சேமிக்கவும்');
+  String get recoveryTitle => _s(
+    'Save your recovery code',
+    'உங்கள் மீட்டெடுப்புக் குறியீட்டைச் சேமிக்கவும்',
+  );
 
   String get recoveryMessage => _s(
-        'Use this one-time code to reset your password if you forget it. It '
-            'will not be shown again.',
-        'உங்கள் கடவுச்சொல்லை மறந்தால் அதை மீட்டமைக்க இந்த ஒரு முறை குறியீடு '
-            'தேவைப்படும். இது மீண்டும் காட்டப்படாது.',
-      );
+    'Use this one-time code to reset your password if you forget it. It '
+        'will not be shown again.',
+    'உங்கள் கடவுச்சொல்லை மறந்தால் அதை மீட்டமைக்க இந்த ஒரு முறை குறியீடு '
+        'தேவைப்படும். இது மீண்டும் காட்டப்படாது.',
+  );
 
   String get copy => _s('Copy', 'நகலெடு');
 
@@ -225,15 +228,14 @@ class AppStrings {
 
   String get recoverySaved => _s('I have saved it', 'நான் சேமித்துவிட்டேன்');
 
-  String get resetPasswordTitle =>
-      _s('Reset password', 'கடவுச்சொல்லை மீட்டமை');
+  String get resetPasswordTitle => _s('Reset password', 'கடவுச்சொல்லை மீட்டமை');
 
   String get resetPasswordMessage => _s(
-        'Enter the recovery code you saved when you created your account, then '
-            'choose a new password.',
-        'உங்கள் கணக்கை உருவாக்கும்போது சேமித்த மீட்டெடுப்புக் குறியீட்டை '
-            'உள்ளிடுங்கள், பின்னர் புதிய கடவுச்சொல்லைத் தேர்வு செய்யுங்கள்.',
-      );
+    'Enter the recovery code you saved when you created your account, then '
+        'choose a new password.',
+    'உங்கள் கணக்கை உருவாக்கும்போது சேமித்த மீட்டெடுப்புக் குறியீட்டை '
+        'உள்ளிடுங்கள், பின்னர் புதிய கடவுச்சொல்லைத் தேர்வு செய்யுங்கள்.',
+  );
 
   String get recoveryCodeLabel =>
       _s('Recovery code', 'மீட்டெடுப்புக் குறியீடு');
@@ -242,32 +244,37 @@ class AppStrings {
       _s('Reset password', 'கடவுச்சொல்லை மீட்டமை');
 
   String get resetPasswordSuccess => _s(
-        'Password updated. You can sign in with your new password.',
-        'கடவுச்சொல் புதுப்பிக்கப்பட்டது. உங்கள் புதிய கடவுச்சொல்லுடன் உள்நுழையலாம்.',
-      );
+    'Password updated. You can sign in with your new password.',
+    'கடவுச்சொல் புதுப்பிக்கப்பட்டது. உங்கள் புதிய கடவுச்சொல்லுடன் உள்நுழையலாம்.',
+  );
 
   String get changePasswordTitle =>
       _s('Change password', 'கடவுச்சொல்லை மாற்றுக');
 
   String get changePasswordMessage => _s(
-        'Choose a new password for your account. You will stay signed in on '
-            'this device.',
-        'உங்கள் கணக்கிற்கு புதிய கடவுச்சொல்லைத் தேர்வு செய்யுங்கள். '
-            'இந்தச் சாதனத்தில் நீங்கள் உள்நுழைந்தே இருப்பீர்கள்.',
-      );
+    'Choose a new password for your account. You will stay signed in on '
+        'this device.',
+    'உங்கள் கணக்கிற்கு புதிய கடவுச்சொல்லைத் தேர்வு செய்யுங்கள். '
+        'இந்தச் சாதனத்தில் நீங்கள் உள்நுழைந்தே இருப்பீர்கள்.',
+  );
 
   String get updatePassword => _s('Update password', 'கடவுச்சொல்லைப் புதுப்பி');
 
-  String get changePasswordSuccess =>
-      _s('Password changed successfully.', 'கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது.');
+  String get changePasswordSuccess => _s(
+    'Password changed successfully.',
+    'கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது.',
+  );
 
   // Validation
   String get emailRequired => _s('Email is required.', 'மின்னஞ்சல் தேவை.');
 
-  String get invalidEmail =>
-      _s('Enter a valid email address.', 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்.');
+  String get invalidEmail => _s(
+    'Enter a valid email address.',
+    'சரியான மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்.',
+  );
 
-  String get passwordRequired => _s('Password is required.', 'கடவுச்சொல் தேவை.');
+  String get passwordRequired =>
+      _s('Password is required.', 'கடவுச்சொல் தேவை.');
 
   String get newPasswordRequired =>
       _s('New password is required.', 'புதிய கடவுச்சொல் தேவை.');
@@ -282,11 +289,11 @@ class AppStrings {
       _s('Passwords do not match.', 'கடவுச்சொற்கள் பொருந்தவில்லை.');
 
   String get passwordSummary => _s(
-        'Use at least 8 characters with an uppercase letter, a lowercase '
-            'letter, a number and a symbol.',
-        'குறைந்தது 8 எழுத்துகள், ஒரு பெரிய எழுத்து, ஒரு சிறிய எழுத்து, '
-            'ஒரு எண் மற்றும் ஒரு சின்னம் பயன்படுத்தவும்.',
-      );
+    'Use at least 8 characters with an uppercase letter, a lowercase '
+        'letter, a number and a symbol.',
+    'குறைந்தது 8 எழுத்துகள், ஒரு பெரிய எழுத்து, ஒரு சிறிய எழுத்து, '
+        'ஒரு எண் மற்றும் ஒரு சின்னம் பயன்படுத்தவும்.',
+  );
 
   // Password checklist
   String get passwordStrength => _s('Password strength', 'கடவுச்சொல் வலிமை');
@@ -336,7 +343,10 @@ class AppStrings {
           'தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்.',
         );
       case AuthError.notSignedIn:
-        return _s('You must be signed in.', 'நீங்கள் உள்நுழைந்திருக்க வேண்டும்.');
+        return _s(
+          'You must be signed in.',
+          'நீங்கள் உள்நுழைந்திருக்க வேண்டும்.',
+        );
       case AuthError.accountNotFound:
         return _s('Account not found.', 'கணக்கு கிடைக்கவில்லை.');
       case AuthError.currentPasswordIncorrect:
@@ -367,17 +377,17 @@ class AppStrings {
       _s('Legal awareness check', 'சட்ட விழிப்புணர்வு சோதனை');
 
   String get assessmentIntro => _s(
-        'Answer 5 quick questions so we can personalize your learning path.',
-        'உங்கள் கற்றல் பாதையை தனிப்பயனாக்க 5 சிறிய கேள்விகளுக்கு '
-            'பதிலளியுங்கள்.',
-      );
+    'Answer 5 quick questions so we can personalize your learning path.',
+    'உங்கள் கற்றல் பாதையை தனிப்பயனாக்க 5 சிறிய கேள்விகளுக்கு '
+        'பதிலளியுங்கள்.',
+  );
 
   String get assessmentCovers => _s(
-        'Covers copyright basics, fair use, Creative Commons, attribution and '
-            'the public domain.',
-        'பதிப்புரிமை அடிப்படைகள், நியாயமான பயன்பாடு, கிரியேட்டிவ் காமன்ஸ், '
-            'நன்றி கூறுதல் மற்றும் பொது உரிமை ஆகியவை அடங்கும்.',
-      );
+    'Covers copyright basics, fair use, Creative Commons, attribution and '
+        'the public domain.',
+    'பதிப்புரிமை அடிப்படைகள், நியாயமான பயன்பாடு, கிரியேட்டிவ் காமன்ஸ், '
+        'நன்றி கூறுதல் மற்றும் பொது உரிமை ஆகியவை அடங்கும்.',
+  );
 
   String get startAssessment => _s('Start assessment', 'சோதனையைத் தொடங்கு');
 
@@ -396,38 +406,38 @@ class AppStrings {
   String get levelBeginner => _s('Beginner', 'தொடக்கநிலை');
 
   String get levelBeginnerDesc => _s(
-        'A great start — focus on the basics first.',
-        'நல்ல தொடக்கம் — முதலில் அடிப்படைகளில் கவனம் செலுத்துங்கள்.',
-      );
+    'A great start — focus on the basics first.',
+    'நல்ல தொடக்கம் — முதலில் அடிப்படைகளில் கவனம் செலுத்துங்கள்.',
+  );
 
   String get levelIntermediate => _s('Intermediate', 'இடைநிலை');
 
   String get levelIntermediateDesc => _s(
-        'You have a good foundation. Strengthen the topics you missed.',
-        'உங்களுக்கு நல்ல அடித்தளம் உள்ளது. தவறவிட்ட தலைப்புகளை வலுப்படுத்துங்கள்.',
-      );
+    'You have a good foundation. Strengthen the topics you missed.',
+    'உங்களுக்கு நல்ல அடித்தளம் உள்ளது. தவறவிட்ட தலைப்புகளை வலுப்படுத்துங்கள்.',
+  );
 
   String get levelAdvanced => _s('Advanced', 'மேம்பட்ட நிலை');
 
   String get levelAdvancedDesc => _s(
-        'Strong awareness! Keep exploring to stay sharp.',
-        'வலுவான விழிப்புணர்வு! தொடர்ந்து அறிந்து கொள்ளுங்கள்.',
-      );
+    'Strong awareness! Keep exploring to stay sharp.',
+    'வலுவான விழிப்புணர்வு! தொடர்ந்து அறிந்து கொள்ளுங்கள்.',
+  );
 
   String get personalizedLearningTitle =>
       _s('Your personalized learning path', 'உங்கள் தனிப்பயன் கற்றல் பாதை');
 
   String get personalizedLearningIntro => _s(
-        'Based on your answers, start with these topics:',
-        'உங்கள் பதில்களின் அடிப்படையில், இந்த தலைப்புகளில் தொடங்குங்கள்:',
-      );
+    'Based on your answers, start with these topics:',
+    'உங்கள் பதில்களின் அடிப்படையில், இந்த தலைப்புகளில் தொடங்குங்கள்:',
+  );
 
   String get allCorrectMessage => _s(
-        'You answered everything correctly. Review these topics to keep your '
-            'knowledge fresh:',
-        'அனைத்திற்கும் சரியாக பதிலளித்தீர்கள். உங்கள் அறிவை புதுப்பிக்க '
-            'இந்த தலைப்புகளை மீண்டும் பாருங்கள்:',
-      );
+    'You answered everything correctly. Review these topics to keep your '
+        'knowledge fresh:',
+    'அனைத்திற்கும் சரியாக பதிலளித்தீர்கள். உங்கள் அறிவை புதுப்பிக்க '
+        'இந்த தலைப்புகளை மீண்டும் பாருங்கள்:',
+  );
 
   String get retakeAssessment =>
       _s('Retake assessment', 'சோதனையை மீண்டும் எடு');
@@ -481,10 +491,7 @@ class AppStrings {
           'உருவாக்கப்பட்டு ஏதாவது வடிவில் பதிவு செய்யப்பட்டவுடன்',
         );
       case 'q1:2':
-        return _s(
-          'Only if it has a © symbol',
-          '© குறியீடு இருந்தால் மட்டுமே',
-        );
+        return _s('Only if it has a © symbol', '© குறியீடு இருந்தால் மட்டுமே');
       case 'q1:3':
         return _s(
           'Only when it is published online',
@@ -522,15 +529,9 @@ class AppStrings {
           'விதிகள், அணுகல், பங்கு, சட்டம்',
         );
       case 'q4:3':
-        return _s(
-          'Type, Artist, Site, Limit',
-          'வகை, கலைஞர், தளம், வரம்பு',
-        );
+        return _s('Type, Artist, Site, Limit', 'வகை, கலைஞர், தளம், வரம்பு');
       case 'q5:0':
-        return _s(
-          'It has no views online',
-          'இணையத்தில் பார்வைகள் இல்லாதபோது',
-        );
+        return _s('It has no views online', 'இணையத்தில் பார்வைகள் இல்லாதபோது');
       case 'q5:1':
         return _s(
           'Its copyright expires or the creator waives it',
@@ -559,7 +560,10 @@ class AppStrings {
       case AssessmentTopic.fairUse:
         return _s('Fair use', 'நியாயமான பயன்பாடு');
       case AssessmentTopic.creativeCommons:
-        return _s('Creative Commons licenses', 'கிரியேட்டிவ் காமன்ஸ் உரிமங்கள்');
+        return _s(
+          'Creative Commons licenses',
+          'கிரியேட்டிவ் காமன்ஸ் உரிமங்கள்',
+        );
       case AssessmentTopic.attribution:
         return _s('Giving credit', 'நன்றி கூறுதல்');
       case AssessmentTopic.publicDomain:
@@ -643,53 +647,51 @@ class AppStrings {
 
   String dashboardDays(int days) => _s(_daysEn(days), _daysTa(days));
 
-  String dashboardLongestStreak(int days) => _s(
-        'Longest: ${_daysEn(days)}',
-        'நீண்ட தொடர்: ${_daysTa(days)}',
-      );
+  String dashboardLongestStreak(int days) =>
+      _s('Longest: ${_daysEn(days)}', 'நீண்ட தொடர்: ${_daysTa(days)}');
 
   String dashboardBestScore(int best, int total) =>
       _s('Best: $best / $total', 'சிறந்தது: $best / $total');
 
   String dashboardAttempts(int count) => _s(
-        count == 1 ? '1 attempt' : '$count attempts',
-        count == 1 ? '1 முயற்சி' : '$count முயற்சிகள்',
-      );
+    count == 1 ? '1 attempt' : '$count attempts',
+    count == 1 ? '1 முயற்சி' : '$count முயற்சிகள்',
+  );
 
   String get streakActiveToday =>
       _s('Active today — keep it going!', 'இன்று செயலில் உள்ளது — தொடருங்கள்!');
 
   String get streakKeepGoing => _s(
-        'Review a topic today to extend it.',
-        'இன்று ஒரு தலைப்பைப் பார்த்து தொடரை நீட்டுங்கள்.',
-      );
+    'Review a topic today to extend it.',
+    'இன்று ஒரு தலைப்பைப் பார்த்து தொடரை நீட்டுங்கள்.',
+  );
 
   String get streakStartToday => _s(
-        'Start today by reviewing a topic.',
-        'இன்று ஒரு தலைப்பைப் பார்த்து தொடங்குங்கள்.',
-      );
+    'Start today by reviewing a topic.',
+    'இன்று ஒரு தலைப்பைப் பார்த்து தொடங்குங்கள்.',
+  );
 
   String get dashboardYourLevel => _s('Your level', 'உங்கள் நிலை');
 
   String dashboardPathProgress(int done, int total) => _s(
-        '$done of $total topics reviewed',
-        '$total தலைப்புகளில் $done பார்த்துவிட்டீர்கள்',
-      );
+    '$done of $total topics reviewed',
+    '$total தலைப்புகளில் $done பார்த்துவிட்டீர்கள்',
+  );
 
   String get dashboardOpenLearningPath =>
       _s('Open learning path', 'கற்றல் பாதையைத் திற');
 
   String get dashboardCheckTitle => _s(
-        'Take your legal awareness check',
-        'உங்கள் சட்ட விழிப்புணர்வு சோதனையை எடுங்கள்',
-      );
+    'Take your legal awareness check',
+    'உங்கள் சட்ட விழிப்புணர்வு சோதனையை எடுங்கள்',
+  );
 
   String get dashboardCheckMessage => _s(
-        'Answer 5 quick questions to unlock your personalized level, '
-            'recommendations and progress path.',
-        'உங்கள் தனிப்பயன் நிலை, பரிந்துரைகள் மற்றும் முன்னேற்றப் பாதையை அறிய '
-            '5 சிறிய கேள்விகளுக்கு பதிலளியுங்கள்.',
-      );
+    'Answer 5 quick questions to unlock your personalized level, '
+        'recommendations and progress path.',
+    'உங்கள் தனிப்பயன் நிலை, பரிந்துரைகள் மற்றும் முன்னேற்றப் பாதையை அறிய '
+        '5 சிறிய கேள்விகளுக்கு பதிலளியுங்கள்.',
+  );
 
   String get dashboardStartCheck => _s('Start check', 'சோதனையைத் தொடங்கு');
 
@@ -697,33 +699,82 @@ class AppStrings {
       _s('Recommended next', 'அடுத்து பரிந்துரைக்கப்படுபவை');
 
   String get dashboardRecommendationsSubtitle => _s(
-        'Based on your latest quiz score and completed topics.',
-        'உங்கள் சமீபத்திய வினாடி மதிப்பெண் மற்றும் முடிக்கப்பட்ட தலைப்புகளின் '
-            'அடிப்படையில்.',
-      );
+    'Based on your latest quiz score and completed topics.',
+    'உங்கள் சமீபத்திய வினாடி மதிப்பெண் மற்றும் முடிக்கப்பட்ட தலைப்புகளின் '
+        'அடிப்படையில்.',
+  );
 
   String get dashboardRecommendationsNoAssessment => _s(
-        'Take the legal awareness check to unlock recommendations.',
-        'பரிந்துரைகளைப் பெற சட்ட விழிப்புணர்வு சோதனையை எடுங்கள்.',
-      );
+    'Take the legal awareness check to unlock recommendations.',
+    'பரிந்துரைகளைப் பெற சட்ட விழிப்புணர்வு சோதனையை எடுங்கள்.',
+  );
 
   String get dashboardAllComplete => _s(
-        'You have completed all five topics. Retake the check to keep your '
-            'knowledge sharp.',
-        'ஐந்து தலைப்புகளையும் முடித்துவிட்டீர்கள். உங்கள் அறிவை புதுப்பிக்க '
-            'சோதனையை மீண்டும் எடுங்கள்.',
-      );
+    'You have completed all five topics. Retake the check to keep your '
+        'knowledge sharp.',
+    'ஐந்து தலைப்புகளையும் முடித்துவிட்டீர்கள். உங்கள் அறிவை புதுப்பிக்க '
+        'சோதனையை மீண்டும் எடுங்கள்.',
+  );
 
-  String get dashboardViewAll => _s('View all in Learn', 'அனைத்தையும் கற்க பிரிவில் காண்க');
+  String get dashboardViewAll =>
+      _s('View all in Learn', 'அனைத்தையும் கற்க பிரிவில் காண்க');
 
   String get quizHistoryTitle => _s('Quiz history', 'வினாடி வினா வரலாறு');
 
   String attemptNumber(int number) => _s('Attempt $number', 'முயற்சி $number');
 
-  String get markTopicCompleted =>
-      _s('Mark as reviewed', 'பார்த்ததாகக் குறி');
+  String get markTopicCompleted => _s('Mark as reviewed', 'பார்த்ததாகக் குறி');
 
   String get topicCompleted => _s('Reviewed', 'பார்த்துவிட்டீர்கள்');
+
+  String dashboardLessonsCompleted(int done, int total) => _s(
+    '$done of $total lessons completed',
+    '$total பாடங்களில் $done முடிந்தது',
+  );
+
+  // Learning modules and lessons
+  String get learningModulesTitle => _s('Learning modules', 'கற்றல் தொகுதிகள்');
+
+  String learningModulesSummary(int modules, int lessons) => _s(
+    '$modules modules · $lessons lessons',
+    '$modules தொகுதிகள் · $lessons பாடங்கள்',
+  );
+
+  String moduleLessonsProgress(int done, int total) => _s(
+    '$done of $total lessons complete',
+    '$total பாடங்களில் $done முடிந்தது',
+  );
+
+  String get moduleComplete => _s('Module complete', 'தொகுதி முடிந்தது');
+
+  String get moduleRecommended => _s('Recommended', 'பரிந்துரைக்கப்பட்டது');
+
+  String lessonMinutes(int minutes) =>
+      _s('$minutes min read', '$minutes நிமிட வாசிப்பு');
+
+  String lessonOf(int current, int total) =>
+      _s('Lesson $current of $total', 'பாடம் $current / $total');
+
+  String get lessonExample => _s('Example', 'எடுத்துக்காட்டு');
+
+  String get lessonTakeaways => _s('Key takeaways', 'முக்கிய குறிப்புகள்');
+
+  String get lessonMarkComplete =>
+      _s('Mark lesson complete', 'பாடத்தை முடிந்ததாகக் குறி');
+
+  String get lessonCompleted => _s('Lesson completed', 'பாடம் முடிந்தது');
+
+  String get previousLesson => _s('Previous lesson', 'முந்தைய பாடம்');
+
+  String get nextLesson => _s('Next lesson', 'அடுத்த பாடம்');
+
+  String get backToModules => _s('Back to modules', 'தொகுதிகளுக்குத் திரும்பு');
+
+  String get lessonFooterNote => _s(
+    'Completing all lessons in a module also marks its topic as reviewed.',
+    'ஒரு தொகுதியின் அனைத்துப் பாடங்களையும் முடித்தால் அதன் தலைப்பும் '
+        'பார்த்ததாகக் குறிக்கப்படும்.',
+  );
 
   // Language switcher
   String get language => _s('Language', 'மொழி');

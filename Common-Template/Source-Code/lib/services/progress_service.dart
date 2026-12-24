@@ -3,15 +3,18 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/learning_content.dart';
 import '../models/assessment.dart';
+import '../models/learning.dart';
 
-/// Tracks reviewed topics and daily learning activity for the dashboard.
+/// Tracks reviewed topics, completed lessons and daily learning activity for
+/// the dashboard.
 ///
 /// Dates are stored as local calendar days (`yyyy-MM-dd`) so streaks are based
 /// on the user's day, not UTC midnight.
 class ProgressService extends ChangeNotifier {
   ProgressService([this._prefs, DateTime Function()? clock])
-      : _clock = clock ?? DateTime.now {
+    : _clock = clock ?? DateTime.now {
     _load();
   }
 
@@ -21,6 +24,7 @@ class ProgressService extends ChangeNotifier {
   final SharedPreferences? _prefs;
   final DateTime Function() _clock;
   final Set<AssessmentTopic> _completedTopics = <AssessmentTopic>{};
+  final Set<String> _completedLessons = <String>{};
   final Set<String> _activeDates = <String>{};
 
   Set<AssessmentTopic> get completedTopics =>
@@ -32,6 +36,46 @@ class ProgressService extends ChangeNotifier {
 
   bool isTopicCompleted(AssessmentTopic topic) =>
       _completedTopics.contains(topic);
+
+  Set<String> get completedLessons =>
+      Set<String>.unmodifiable(_completedLessons);
+
+  int get completedLessonCount => _completedLessons.length;
+
+  int get totalLessons => kAllLessons.length;
+
+  bool isLessonCompleted(String lessonId) =>
+      _completedLessons.contains(lessonId);
+
+  int completedLessonsFor(LearningModule module) => module.lessons
+      .where((lesson) => _completedLessons.contains(lesson.id))
+      .length;
+
+  bool isModuleComplete(LearningModule module) =>
+      module.lessons.isNotEmpty &&
+      module.lessons.every((lesson) => _completedLessons.contains(lesson.id));
+
+  /// Completing every lesson in a module also marks its assessment topic as
+  /// reviewed, so dashboard progress and recommendations stay in sync.
+  Future<void> setLessonCompleted(String lessonId, bool completed) async {
+    final module = moduleForLesson(lessonId);
+    if (module == null) return;
+
+    final changed = completed
+        ? _completedLessons.add(lessonId)
+        : _completedLessons.remove(lessonId);
+    if (!changed) return;
+
+    if (completed) {
+      if (module.topic != null && isModuleComplete(module)) {
+        _completedTopics.add(module.topic!);
+      }
+      _activeDates.add(_dateKey(_today()));
+      _trimActiveDates();
+    }
+    notifyListeners();
+    await _save();
+  }
 
   bool get activeToday => _activeDates.contains(_dateKey(_today()));
 
@@ -56,10 +100,7 @@ class ProgressService extends ChangeNotifier {
   /// Longest run of consecutive active days ever recorded on this device.
   int get longestStreak {
     if (_activeDates.isEmpty) return 0;
-    final dates = _activeDates
-        .map(_parseDateKey)
-        .whereType<DateTime>()
-        .toList()
+    final dates = _activeDates.map(_parseDateKey).whereType<DateTime>().toList()
       ..sort();
     if (dates.isEmpty) return 0;
 
@@ -76,10 +117,7 @@ class ProgressService extends ChangeNotifier {
     return longest;
   }
 
-  Future<void> setTopicCompleted(
-    AssessmentTopic topic,
-    bool completed,
-  ) async {
+  Future<void> setTopicCompleted(AssessmentTopic topic, bool completed) async {
     final changed = completed
         ? _completedTopics.add(topic)
         : _completedTopics.remove(topic);
@@ -103,6 +141,7 @@ class ProgressService extends ChangeNotifier {
 
   Future<void> reset() async {
     _completedTopics.clear();
+    _completedLessons.clear();
     _activeDates.clear();
     notifyListeners();
     await _prefs?.remove(storageKey);
@@ -113,8 +152,10 @@ class ProgressService extends ChangeNotifier {
     await _prefs?.setString(
       storageKey,
       jsonEncode({
-        'completedTopics':
-            _completedTopics.map((topic) => topic.name).toList(growable: false),
+        'completedTopics': _completedTopics
+            .map((topic) => topic.name)
+            .toList(growable: false),
+        'completedLessons': _completedLessons.toList(growable: false)..sort(),
         'activeDates': dates,
       }),
     );
@@ -132,6 +173,15 @@ class ProgressService extends ChangeNotifier {
         for (final name in topics) {
           for (final topic in AssessmentTopic.values) {
             if (topic.name == name) _completedTopics.add(topic);
+          }
+        }
+      }
+
+      final lessons = decoded['completedLessons'];
+      if (lessons is List) {
+        for (final id in lessons) {
+          if (id is String && moduleForLesson(id) != null) {
+            _completedLessons.add(id);
           }
         }
       }
