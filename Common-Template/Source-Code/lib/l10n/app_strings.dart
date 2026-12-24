@@ -989,6 +989,94 @@ class AppStrings {
     'உங்கள் படைப்பைப் பகிர்வது தொகுதியைத் திற',
   );
 
+  // TASL attribution guide
+  String get taslGuideTitle =>
+      _s('TASL attribution guide', 'TASL நன்றி வழிகாட்டி');
+
+  String get taslGuideSubtitle => _s(
+    'Credit Title, Author, Source and License with a worked example.',
+    'தலைப்பு, ஆசிரியர், மூலம் மற்றும் உரிமத்தை ஒரு எடுத்துக்காட்டுடன் நன்றி '
+        'கூறுங்கள்.',
+  );
+
+  String get taslGuideButton => _s('Open TASL guide', 'TASL வழிகாட்டியைத் திற');
+
+  String get taslScreenTitle => _s('TASL attribution', 'TASL நன்றி உரை');
+
+  String get taslHeadline =>
+      _s('Give credit with TASL', 'TASL-உடன் நன்றி கூறுங்கள்');
+
+  String get taslIntro => _s(
+    'TASL is a simple checklist for crediting openly licensed work: Title, '
+        'Author, Source and License. Use it every time you share, adapt or '
+        'publish someone else’s work.',
+    'திறந்த உரிமப் படைப்புகளுக்கு நன்றி கூறுவதற்கான எளிய சரிபார்ப்புப் '
+        'பட்டியல் TASL: தலைப்பு, ஆசிரியர், மூலம் மற்றும் உரிமம். மற்றவரின் '
+        'படைப்பைப் பகிரும்போது, மாற்றியமைக்கும்போது அல்லது வெளியிடும்போது '
+        'இதைப் பயன்படுத்துங்கள்.',
+  );
+
+  String get taslAcronymTitle => _s('What TASL stands for', 'TASL-இன் பொருள்');
+
+  String get taslAcronymSubtitle => _s(
+    'Four pieces of information make a credit complete.',
+    'நான்கு தகவல்கள் நன்றி உரையை முழுமையாக்குகின்றன.',
+  );
+
+  String get taslTemplateLabel => _s('What to write', 'எழுத வேண்டியது');
+
+  String get taslExampleLabel => _s('Example', 'எடுத்துக்காட்டு');
+
+  String get taslTipLabel => _s('Tip', 'குறிப்பு');
+
+  String get taslWorkedExampleTitle =>
+      _s('Worked example', 'விளக்க எடுத்துக்காட்டு');
+
+  String get taslWorkedExampleSubtitle => _s(
+    'See how one photo is credited, piece by piece.',
+    'ஒரு புகைப்படத்திற்கு எப்படிப் பகுதி பகுதியாக நன்றி கூறுவது எனப் பாருங்கள்.',
+  );
+
+  String get taslCreditLineLabel =>
+      _s('Complete credit line', 'முழுமையான நன்றி வரி');
+
+  String get taslBreakdownLabel =>
+      _s('Breaking it down', 'பகுதிகளாகப் பிரித்தல்');
+
+  String get taslTemplatesTitle =>
+      _s('Templates you can copy', 'நகலெடுக்கக்கூடிய வார்ப்புருக்கள்');
+
+  String get taslTemplatesSubtitle => _s(
+    'Adjust the wording to fit your page, video or post.',
+    'உங்கள் பக்கம், வீடியோ அல்லது இடுகைக்கு ஏற்ப சொற்களை மாற்றுங்கள்.',
+  );
+
+  String get taslMistakesTitle =>
+      _s('Common mistakes to avoid', 'தவிர்க்க வேண்டிய பொதுவான தவறுகள்');
+
+  String get taslMistakesSubtitle => _s(
+    'Vague credits do not meet attribution requirements.',
+    'தெளிவற்ற நன்றி உரைகள் நன்றி கூறும் நிபந்தனையை நிறைவேற்றாது.',
+  );
+
+  String get taslAvoidLabel => _s('Avoid', 'தவிர்க்க');
+
+  String get taslBetterLabel => _s('Better', 'சிறந்தது');
+
+  String get taslGoDeeperTitle => _s(
+    'Go deeper: Giving Credit module',
+    'மேலும் ஆழமாக: நன்றி கூறுதல் தொகுதி',
+  );
+
+  String get taslGoDeeperSubtitle => _s(
+    'Explore attribution in two detailed lessons with examples and takeaways.',
+    'நன்றி கூறுதலை எடுத்துக்காட்டுகளும் முக்கியக் குறிப்புகளும் கொண்ட இரண்டு '
+        'விரிவான பாடங்களில் ஆராயுங்கள்.',
+  );
+
+  String get taslOpenModule =>
+      _s('Open Giving Credit module', 'நன்றி கூறுதல் தொகுதியைத் திற');
+
   // Learning modules and lessons
   String get learningModulesTitle => _s('Learning modules', 'கற்றல் தொகுதிகள்');
 

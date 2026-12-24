@@ -14,6 +14,7 @@ import 'copyright_basics_screen.dart';
 import 'creative_commons_screen.dart';
 import 'lesson_screen.dart';
 import 'public_domain_guide_screen.dart';
+import 'tasl_guide_screen.dart';
 
 class LearnTab extends StatelessWidget {
   const LearnTab({super.key});
@@ -42,6 +43,8 @@ class LearnTab extends StatelessWidget {
                 const _GuideBanner(kind: _GuideKind.creativeCommons),
                 const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.publicDomain),
+                const SizedBox(height: 12),
+                const _GuideBanner(kind: _GuideKind.taslAttribution),
                 const SizedBox(height: 24),
                 _ModulesHeader(
                   modules: kLearningModules.length,
@@ -247,7 +250,12 @@ class _PathSummary extends StatelessWidget {
   }
 }
 
-enum _GuideKind { copyrightBasics, creativeCommons, publicDomain }
+enum _GuideKind {
+  copyrightBasics,
+  creativeCommons,
+  publicDomain,
+  taslAttribution,
+}
 
 class _GuideBanner extends StatelessWidget {
   const _GuideBanner({required this.kind});
@@ -297,6 +305,15 @@ class _GuideBanner extends StatelessWidget {
         accent = AppTheme.indigo;
         cardColor = AppTheme.indigo.withValues(alpha: 0.1);
         pageBuilder = (_) => const PublicDomainGuideScreen();
+      case _GuideKind.taslAttribution:
+        iconData = Icons.assignment_ind_rounded;
+        title = strings.taslGuideTitle;
+        subtitle = strings.taslGuideSubtitle;
+        buttonLabel = strings.taslGuideButton;
+        buttonIcon = Icons.badge_outlined;
+        accent = AppTheme.teal;
+        cardColor = AppTheme.teal.withValues(alpha: 0.1);
+        pageBuilder = (_) => const TaslGuideScreen();
     }
 
     final icon = Container(

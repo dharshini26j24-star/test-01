@@ -837,6 +837,142 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tasl attribution guide shows the formula and worked example', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TASL attribution guide'), findsOneWidget);
+    final openGuide = find.text('Open TASL guide');
+    await tester.ensureVisible(openGuide);
+    await tester.pumpAndSettle();
+    await tester.tap(openGuide);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Give credit with TASL'), findsOneWidget);
+    expect(find.text('What TASL stands for'), findsOneWidget);
+    expect(find.text('What is the work called?'), findsOneWidget);
+    expect(find.text('Who created the work?'), findsOneWidget);
+    expect(find.text('Where did you find the work?'), findsOneWidget);
+    expect(find.text('What may others do with it?'), findsOneWidget);
+    expect(find.text('Example'), findsNWidgets(4));
+    expect(
+      find.textContaining('Put titles in quotation marks'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    expect(find.text('Worked example'), findsOneWidget);
+    expect(
+      find.text('See how one photo is credited, piece by piece.'),
+      findsOneWidget,
+    );
+    expect(find.text('BREAKING IT DOWN'), findsOneWidget);
+    expect(find.text('COMPLETE CREDIT LINE'), findsOneWidget);
+    expect(
+      find.textContaining('Changes: cropped and colour-adjusted'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    final adaptedTemplate = find.text('Adapted or remixed work');
+    await tester.ensureVisible(adaptedTemplate);
+    await tester.pumpAndSettle();
+    expect(find.text('Templates you can copy'), findsOneWidget);
+    expect(
+      find.textContaining('Adapted from “Title” by Author'),
+      findsOneWidget,
+    );
+
+    final mistakes = find.text('Common mistakes to avoid');
+    await tester.ensureVisible(mistakes);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('“Photo: Internet”'), findsOneWidget);
+    expect(find.text('AVOID'), findsNWidgets(4));
+    expect(find.text('BETTER'), findsNWidgets(4));
+    expect(tester.takeException(), isNull);
+
+    final openModule = find.text('Open Giving Credit module');
+    await tester.ensureVisible(openModule);
+    await tester.pumpAndSettle();
+    await tester.tap(openModule);
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson 7 of 11'), findsOneWidget);
+    expect(find.text('The TASL Attribution Formula'), findsOneWidget);
+  });
+
+  testWidgets('tasl attribution guide fits a narrow phone in Tamil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({
+      AssessmentService.storageKey: jsonEncode(
+        _attempt(
+          score: 4,
+          incorrectTopics: ['attribution'],
+          completedAt: DateTime(2026, 12, 24),
+        ),
+      ),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TASL நன்றி வழிகாட்டி'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final openGuide = find.text('TASL வழிகாட்டியைத் திற');
+    await tester.ensureVisible(openGuide);
+    await tester.pumpAndSettle();
+    await tester.tap(openGuide);
+    await tester.pumpAndSettle();
+
+    expect(find.text('TASL-உடன் நன்றி கூறுங்கள்'), findsOneWidget);
+    expect(find.text('TASL-இன் பொருள்'), findsOneWidget);
+    expect(find.text('படைப்பின் பெயர் என்ன?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final worked = find.text('விளக்க எடுத்துக்காட்டு');
+    await tester.ensureVisible(worked);
+    await tester.pumpAndSettle();
+    expect(find.text('முழுமையான நன்றி வரி'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final openModule = find.text('நன்றி கூறுதல் தொகுதியைத் திற');
+    await tester.ensureVisible(openModule);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(openModule);
+    await tester.pumpAndSettle();
+    expect(find.text('பாடம் 7 / 11'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('lesson reader fits a narrow phone with Tamil content', (
     tester,
   ) async {

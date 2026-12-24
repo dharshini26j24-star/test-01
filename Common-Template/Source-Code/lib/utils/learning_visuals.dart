@@ -117,3 +117,8 @@ Color pdSectionColor(int index) {
   const colors = [AppTheme.teal, AppTheme.amber, AppTheme.indigo];
   return colors[index % colors.length];
 }
+
+Color taslColor(int index) {
+  const colors = [AppTheme.teal, AppTheme.indigo, AppTheme.amber];
+  return colors[index % colors.length];
+}
