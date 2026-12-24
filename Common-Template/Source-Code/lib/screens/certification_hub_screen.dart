@@ -5,6 +5,8 @@ import '../l10n/app_strings.dart';
 import '../models/certification.dart';
 import '../services/assessment_scope.dart';
 import '../theme/app_theme.dart';
+import 'certificate_screen.dart';
+import 'certificate_verification_screen.dart';
 import 'certification_assessment_screen.dart';
 
 /// Shows the three certification assessments and their unlock status.
@@ -101,6 +103,23 @@ class CertificationHubScreen extends StatelessWidget {
                               ),
                             ),
                           ),
+                          const SizedBox(height: 16),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        const CertificateVerificationScreen(),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.fact_check_outlined),
+                                label: Text(strings.certVerifyOpen),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -111,6 +130,7 @@ class CertificationHubScreen extends StatelessWidget {
                         child: _CertificationCard(
                           assessment: track,
                           bestAttempt: assessment.certificationFor(track.level),
+                          certificate: assessment.certificateFor(track.level),
                           unlocked: assessment.isCertificationUnlocked(
                             track.level,
                           ),
@@ -131,11 +151,13 @@ class _CertificationCard extends StatelessWidget {
   const _CertificationCard({
     required this.assessment,
     required this.bestAttempt,
+    required this.certificate,
     required this.unlocked,
   });
 
   final CertificationAssessment assessment;
   final CertificationAttempt? bestAttempt;
+  final CompletionCertificate? certificate;
   final bool unlocked;
 
   Color get _accent {
@@ -182,6 +204,16 @@ class _CertificationCard extends StatelessWidget {
     );
   }
 
+  void _openCertificate(BuildContext context) {
+    final certificate = this.certificate;
+    if (certificate == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CertificateScreen(certificate: certificate),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -189,6 +221,7 @@ class _CertificationCard extends StatelessWidget {
     final strings = AppStrings.of(context);
     final languageCode = strings.locale.languageCode;
     final certified = bestAttempt?.passed ?? false;
+    final certificate = this.certificate;
     final accent = _accent;
 
     return Card(
@@ -279,23 +312,76 @@ class _CertificationCard extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 14),
-            if (unlocked)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                  onPressed: () => _open(context),
-                  icon: Icon(
-                    bestAttempt == null
-                        ? Icons.play_arrow_rounded
-                        : Icons.refresh_rounded,
-                  ),
-                  label: Text(
-                    bestAttempt == null
-                        ? strings.certStartButton
-                        : strings.certRetakeButton,
+            if (certificate != null) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppTheme.amber.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: AppTheme.amber.withValues(alpha: 0.35),
                   ),
                 ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.verified_user_outlined,
+                      size: 17,
+                      color: AppTheme.amber,
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        strings.certVerificationCode(
+                          certificate.verificationCode,
+                        ),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 14),
+            if (unlocked)
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  if (certificate != null)
+                    FilledButton.icon(
+                      onPressed: () => _openCertificate(context),
+                      icon: const Icon(Icons.workspace_premium_rounded),
+                      label: Text(strings.certViewCertificate),
+                    ),
+                  if (certificate != null)
+                    OutlinedButton.icon(
+                      onPressed: () => _open(context),
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: Text(strings.certRetakeButton),
+                    )
+                  else
+                    FilledButton.icon(
+                      onPressed: () => _open(context),
+                      icon: Icon(
+                        bestAttempt == null
+                            ? Icons.play_arrow_rounded
+                            : Icons.refresh_rounded,
+                      ),
+                      label: Text(
+                        bestAttempt == null
+                            ? strings.certStartButton
+                            : strings.certRetakeButton,
+                      ),
+                    ),
+                ],
               )
             else ...[
               Container(

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1330,6 +1331,186 @@ void main() {
     await _tapVisible(tester, find.text('வினாடிகளுக்குத் திரும்பு'));
     expect(find.text('உங்கள் பலவீனமான தலைப்புகள்'), findsOneWidget);
     expect(find.text('வினாடியை மீண்டும் எடு'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'completion certificate can be viewed, personalised and verified',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final clipboardCalls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            clipboardCalls.add(call);
+            return null;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      final prefs = await SharedPreferences.getInstance();
+      final assessment = AssessmentService(prefs);
+      await tester.pumpWidget(await _buildApp(assessmentService: assessment));
+
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Open certification path'));
+      await _tapVisible(tester, find.text('Start assessment'));
+
+      final beginner = certificationAssessmentFor(CertificationLevel.beginner);
+      await _completeCertification(tester, beginner, 'en');
+      final certificate = assessment.certificateFor(
+        CertificationLevel.beginner,
+      )!;
+      final code = certificate.verificationCode;
+      expect(code, startsWith('LIC-'));
+      expect(find.text('Verification code: $code'), findsOneWidget);
+      expect(find.text('View certificate'), findsOneWidget);
+
+      await _tapVisible(tester, find.text('View certificate'));
+      expect(find.text('Certificate of Completion'), findsNWidgets(2));
+      expect(find.text('LICENSIA Learner'), findsOneWidget);
+      expect(find.text(code), findsOneWidget);
+      expect(find.text('BEGINNER CERTIFICATION'), findsNothing);
+      expect(find.text('Beginner certification'), findsOneWidget);
+      expect(find.text('Assessment score: 5 / 5 (100%)'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await _tapVisible(tester, find.text('Copy code'));
+      expect(find.text('Verification code copied'), findsOneWidget);
+      expect(
+        clipboardCalls.any(
+          (call) =>
+              call.method == 'Clipboard.setData' &&
+              (call.arguments as Map)['text'] == code,
+        ),
+        isTrue,
+      );
+
+      await _tapVisible(tester, find.text('Edit name'));
+      await tester.enterText(find.byType(TextFormField), 'Asha Rao');
+      await tester.tap(find.text('Save name'));
+      await tester.pumpAndSettle();
+      expect(find.text('Asha Rao'), findsOneWidget);
+      expect(find.text('Certificate name updated'), findsOneWidget);
+      expect(
+        assessment.certificateFor(CertificationLevel.beginner)?.holderName,
+        'Asha Rao',
+      );
+      expect(find.text(code), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Verification code: $code'), findsOneWidget);
+      await _tapVisible(tester, find.text('Back to certification path'));
+      expect(find.text('Verification code: $code'), findsOneWidget);
+      expect(find.text('View certificate'), findsOneWidget);
+      expect(find.text('Retake'), findsOneWidget);
+
+      await _tapVisible(tester, find.text('Verify a code'));
+      expect(find.text('Verify a certificate'), findsNWidgets(2));
+      final messyCode = code.toLowerCase().replaceAll('-', ' ');
+      await tester.enterText(find.byType(TextField), messyCode);
+      await tester.pump();
+      await _tapVisible(
+        tester,
+        find.widgetWithText(FilledButton, 'Verify certificate'),
+      );
+      expect(find.text('Certificate verified'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
+      expect(find.text('Beginner certification'), findsOneWidget);
+      expect(find.text(code), findsOneWidget);
+
+      await _tapVisible(tester, find.text('View certificate'));
+      expect(find.text('Certificate of Completion'), findsNWidgets(2));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'LIC-AAAA-BBBB-CCCC');
+      await tester.pump();
+      await _tapVisible(
+        tester,
+        find.widgetWithText(FilledButton, 'Verify certificate'),
+      );
+      expect(find.text('Certificate not found'), findsOneWidget);
+      expect(find.text('Certificate verified'), findsNothing);
+      expect(find.text('Asha Rao'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('completion certificate fits a narrow phone in Tamil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    final assessment = AssessmentService(prefs);
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: assessment,
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.text('சான்றிதழ் பாதையைத் திற'));
+    await _tapVisible(tester, find.text('மதிப்பீட்டைத் தொடங்கு'));
+
+    final beginner = certificationAssessmentFor(CertificationLevel.beginner);
+    await _completeCertification(tester, beginner, 'ta');
+    final code = assessment
+        .certificateFor(CertificationLevel.beginner)!
+        .verificationCode;
+    expect(find.text('சான்றிதழ் கிடைத்தது'), findsOneWidget);
+    expect(find.text('சரிபார்ப்புக் குறியீடு: $code'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('சான்றிதழைப் பார்'));
+    expect(find.text('நிறைவுச் சான்றிதழ்'), findsWidgets);
+    expect(find.text('LICENSIA கற்பவர்'), findsOneWidget);
+    expect(find.text(code), findsOneWidget);
+    expect(find.text('சரிபார்ப்புக் குறியீடு'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('பெயரை மாற்று'));
+    await tester.enterText(find.byType(TextFormField), 'அமுதா');
+    await tester.tap(find.text('பெயரைச் சேமி'));
+    await tester.pumpAndSettle();
+    expect(find.text('அமுதா'), findsOneWidget);
+    expect(find.text(code), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.text('சான்றிதழ் பாதைக்குத் திரும்பு'));
+    expect(find.text('சரிபார்ப்புக் குறியீடு: $code'), findsOneWidget);
+
+    await _tapVisible(tester, find.text('குறியீட்டைச் சரிபார்'));
+    await tester.enterText(find.byType(TextField), code);
+    await tester.pump();
+    await _tapVisible(
+      tester,
+      find.widgetWithText(FilledButton, 'சான்றிதழைச் சரிபார்'),
+    );
+    expect(find.text('சான்றிதழ் சரிபார்க்கப்பட்டது'), findsOneWidget);
+    expect(find.text('அமுதா'), findsOneWidget);
+    expect(find.text(code), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 

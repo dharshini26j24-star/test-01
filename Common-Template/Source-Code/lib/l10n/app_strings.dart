@@ -1321,6 +1321,148 @@ class AppStrings {
   String get certDashboardOpen =>
       _s('Open certification path', 'சான்றிதழ் பாதையைத் திற');
 
+  String get certViewCertificate => _s('View certificate', 'சான்றிதழைப் பார்');
+
+  String get certDocumentTitle =>
+      _s('Certificate of Completion', 'நிறைவுச் சான்றிதழ்');
+
+  String get certKicker => _s('LEARNING CERTIFICATION', 'கற்றல் சான்றளிப்பு');
+
+  String get certLevelLabel => _s('Certification earned', 'பெற்ற சான்றிதழ்');
+
+  String get certScoreLabel => _s('Assessment score', 'மதிப்பீட்டு மதிப்பெண்');
+
+  String get certCancel => _s('Cancel', 'ரத்து செய்');
+
+  String get certVerificationCodeLabel =>
+      _s('Verification code', 'சரிபார்ப்புக் குறியீடு');
+
+  String certVerificationCode(String code) =>
+      _s('Verification code: $code', 'சரிபார்ப்புக் குறியீடு: $code');
+
+  String get certCopyCode => _s('Copy code', 'குறியீட்டை நகலெடு');
+
+  String get certCodeCopied => _s(
+    'Verification code copied',
+    'சரிபார்ப்புக் குறியீடு நகலெடுக்கப்பட்டது',
+  );
+
+  String get certEditName => _s('Edit name', 'பெயரை மாற்று');
+
+  String get certNameLabel =>
+      _s('Name on certificate', 'சான்றிதழில் உள்ள பெயர்');
+
+  String get certNameSave => _s('Save name', 'பெயரைச் சேமி');
+
+  String get certNameRequired => _s(
+    'Enter a name for the certificate.',
+    'சான்றிதழுக்கு ஒரு பெயரை உள்ளிடுங்கள்.',
+  );
+
+  String get certNameUpdated =>
+      _s('Certificate name updated', 'சான்றிதழ் பெயர் புதுப்பிக்கப்பட்டது');
+
+  String get certDefaultHolder => _s('LICENSIA Learner', 'LICENSIA கற்பவர்');
+
+  String get certPresentedTo => _s('This certifies that', 'இது சான்றளிக்கிறது');
+
+  String get certHasCompleted =>
+      _s('has successfully completed the', 'இவர் வெற்றிகரமாக முடித்துள்ளார்');
+
+  String get certIssuedOn => _s('Issued on', 'வழங்கப்பட்ட நாள்');
+
+  String certScoreSummary(int score, int total, int percent) => _s(
+    'Assessment score: $score / $total ($percent%)',
+    'மதிப்பீட்டு மதிப்பெண்: $total-இல் $score ($percent%)',
+  );
+
+  String get certOfficialSeal =>
+      _s('Verified Learning', 'சரிபார்க்கப்பட்ட கற்றல்');
+
+  String get certSignatory =>
+      _s('LICENSIA Learning Team', 'LICENSIA கற்றல் குழு');
+
+  String get certAuthorizedSignature =>
+      _s('Authorised signature', 'அதிகாரப்பூர்வக் கையொப்பம்');
+
+  String get certVerificationHint => _s(
+    'Share this code so the certificate can be verified.',
+    'சான்றிதழைச் சரிபார்க்க இந்தக் குறியீட்டைப் பகிருங்கள்.',
+  );
+
+  String get certVerifyOpen => _s('Verify a code', 'குறியீட்டைச் சரிபார்');
+
+  String get certVerifyTitle =>
+      _s('Verify a certificate', 'சான்றிதழைச் சரிபார்');
+
+  String get certVerifyIntro => _s(
+    'Enter the verification code printed on a LICENSIA certificate.',
+    'LICENSIA சான்றிதழில் உள்ள சரிபார்ப்புக் குறியீட்டை உள்ளிடுங்கள்.',
+  );
+
+  String get certVerifyInputLabel =>
+      _s('Verification code', 'சரிபார்ப்புக் குறியீடு');
+
+  String get certVerifyHint => _s(
+    'For example, LIC-ABCD-EFGH-JKLM',
+    'எடுத்துக்காட்டு: LIC-ABCD-EFGH-JKLM',
+  );
+
+  String get certVerifyAction =>
+      _s('Verify certificate', 'சான்றிதழைச் சரிபார்');
+
+  String get certVerifyValidTitle =>
+      _s('Certificate verified', 'சான்றிதழ் சரிபார்க்கப்பட்டது');
+
+  String get certVerifyInvalidTitle =>
+      _s('Certificate not found', 'சான்றிதழ் கிடைக்கவில்லை');
+
+  String get certVerifyInvalidBody => _s(
+    'Check the code and try again. Certificates are checked against those '
+        'saved on this device.',
+    'குறியீட்டைச் சரிபார்த்து மீண்டும் முயலுங்கள். இந்தச் சாதனத்தில் '
+        'சேமிக்கப்பட்ட சான்றிதழ்களுடன் மட்டுமே சரிபார்க்கப்படும்.',
+  );
+
+  String get certVerifyLocalNote => _s(
+    'Works offline: verification uses certificates saved on this device.',
+    'இணையம் இல்லாமல் செயல்படும்: இந்தச் சாதனத்தில் சேமிக்கப்பட்ட '
+        'சான்றிதழ்களைக் கொண்டு சரிபார்க்கப்படும்.',
+  );
+
+  String certDate(DateTime date) {
+    const englishMonths = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    const tamilMonths = [
+      'ஜனவரி',
+      'பிப்ரவரி',
+      'மார்ச்',
+      'ஏப்ரல்',
+      'மே',
+      'ஜூன்',
+      'ஜூலை',
+      'ஆகஸ்ட்',
+      'செப்டம்பர்',
+      'அக்டோபர்',
+      'நவம்பர்',
+      'டிசம்பர்',
+    ];
+    final months = _ta ? tamilMonths : englishMonths;
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
   // Learning modules and lessons
   String get learningModulesTitle => _s('Learning modules', 'கற்றல் தொகுதிகள்');
 

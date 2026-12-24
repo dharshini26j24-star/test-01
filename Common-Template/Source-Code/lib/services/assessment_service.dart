@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,10 +11,11 @@ import '../models/certification.dart';
 import '../models/learning.dart';
 import '../models/quiz.dart';
 
-/// Stores the latest legal awareness assessment result, quiz history and
-/// best certification assessment attempts.
+/// Stores the latest legal awareness assessment result, quiz history,
+/// best certification attempts and issued completion certificates.
 class AssessmentService extends ChangeNotifier {
-  AssessmentService([this._prefs]) {
+  AssessmentService([this._prefs, Random? random])
+    : _random = random ?? Random.secure() {
     _load();
   }
 
@@ -20,15 +23,21 @@ class AssessmentService extends ChangeNotifier {
   static const String historyKey = 'licensia.assessment.history';
   static const String certificationKey = 'licensia.certification.results';
   static const String quizHistoryKey = 'licensia.quiz.history';
+  static const String certificatesKey = 'licensia.certificates';
   static const int maxHistory = 20;
   static const int maxQuizHistory = 60;
+  static const String defaultCertificateHolder = 'LICENSIA Learner';
+  static const String _certificateAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
   final SharedPreferences? _prefs;
+  final Random _random;
   AssessmentResult? _result;
   List<AssessmentResult> _history = <AssessmentResult>[];
   List<QuizAttempt> _quizHistory = <QuizAttempt>[];
   final Map<CertificationLevel, CertificationAttempt> _certifications =
       <CertificationLevel, CertificationAttempt>{};
+  final Map<CertificationLevel, CompletionCertificate> _certificates =
+      <CertificationLevel, CompletionCertificate>{};
 
   AssessmentResult? get result => _result;
 
@@ -156,12 +165,49 @@ class AssessmentService extends ChangeNotifier {
     }
   }
 
+  /// Issued certificates in certification-level order.
+  List<CompletionCertificate> get certificates => [
+    for (final level in CertificationLevel.values) ?_certificates[level],
+  ];
+
+  /// The completion certificate issued for [level], if it has been earned.
+  CompletionCertificate? certificateFor(CertificationLevel level) =>
+      _certificates[level];
+
+  /// Finds a certificate by its verification code, ignoring case, spaces and
+  /// separators. Returns null when no saved certificate matches.
+  CompletionCertificate? certificateForCode(String code) {
+    if (CompletionCertificate.normalizeCode(code).isEmpty) return null;
+    for (final certificate in _certificates.values) {
+      if (certificate.matchesCode(code)) return certificate;
+    }
+    return null;
+  }
+
+  /// Updates the name printed on an already-issued certificate.
+  Future<CompletionCertificate?> updateCertificateHolderName(
+    CertificationLevel level,
+    String holderName,
+  ) async {
+    final name = holderName.trim();
+    final existing = _certificates[level];
+    if (existing == null || name.isEmpty || name.length > 60) return null;
+    if (name == existing.holderName) return existing;
+    final updated = existing.copyWith(holderName: name);
+    _certificates[level] = updated;
+    notifyListeners();
+    await _saveCertificates();
+    return updated;
+  }
+
   /// Scores a certification attempt and stores it when it beats the previous
-  /// best score for that level.
+  /// best score for that level. A passed level receives one professional
+  /// completion certificate with a stable, unique verification code.
   Future<CertificationAttempt> submitCertification(
     CertificationLevel level,
-    Map<String, int> selectedIndices,
-  ) async {
+    Map<String, int> selectedIndices, {
+    String? holderName,
+  }) async {
     final assessment = certificationAssessmentFor(level);
     var score = 0;
     for (final question in assessment.questions) {
@@ -180,9 +226,57 @@ class AssessmentService extends ChangeNotifier {
     if (previous == null || attempt.score >= previous.score) {
       _certifications[level] = attempt;
     }
+    final best = _certifications[level] ?? attempt;
+    var certificateChanged = false;
+    if (best.passed) {
+      final existing = _certificates[level];
+      if (existing == null) {
+        _certificates[level] = CompletionCertificate(
+          verificationCode: _generateVerificationCode(),
+          level: level,
+          holderName: _validHolderName(holderName),
+          score: best.score,
+          total: best.total,
+          issuedAt: best.completedAt,
+        );
+        certificateChanged = true;
+      } else if (best.score > existing.score || best.total != existing.total) {
+        _certificates[level] = existing.copyWith(
+          score: best.score,
+          total: best.total,
+        );
+        certificateChanged = true;
+      }
+    }
+
     notifyListeners();
     await _saveCertifications();
+    if (certificateChanged) await _saveCertificates();
     return attempt;
+  }
+
+  String _validHolderName(String? holderName) {
+    final name = holderName?.trim();
+    if (name == null || name.isEmpty) return defaultCertificateHolder;
+    return name.length > 60 ? name.substring(0, 60).trim() : name;
+  }
+
+  String _generateVerificationCode() {
+    final existingCodes = _certificates.values
+        .map((certificate) => certificate.verificationCode)
+        .toSet();
+    while (true) {
+      final chars = List<String>.generate(
+        12,
+        (_) =>
+            _certificateAlphabet[_random.nextInt(_certificateAlphabet.length)],
+      );
+      final code =
+          'LIC-${chars.sublist(0, 4).join()}-'
+          '${chars.sublist(4, 8).join()}-'
+          '${chars.sublist(8, 12).join()}';
+      if (!existingCodes.contains(code)) return code;
+    }
   }
 
   Future<AssessmentResult> submit(Map<String, int> selectedIndices) async {
@@ -225,11 +319,13 @@ class AssessmentService extends ChangeNotifier {
     _history = <AssessmentResult>[];
     _quizHistory = <QuizAttempt>[];
     _certifications.clear();
+    _certificates.clear();
     notifyListeners();
     await _prefs?.remove(storageKey);
     await _prefs?.remove(historyKey);
     await _prefs?.remove(quizHistoryKey);
     await _prefs?.remove(certificationKey);
+    await _prefs?.remove(certificatesKey);
   }
 
   Future<void> _saveCertifications() async {
@@ -243,12 +339,26 @@ class AssessmentService extends ChangeNotifier {
     );
   }
 
+  Future<void> _saveCertificates() async {
+    await _prefs?.setString(
+      certificatesKey,
+      jsonEncode(
+        _certificates.values
+            .map((certificate) => certificate.toJson())
+            .toList(growable: false),
+      ),
+    );
+  }
+
   void _load() {
     _result = _decodeResult(_prefs?.getString(storageKey));
     _history = _decodeHistory(_prefs?.getString(historyKey));
     _quizHistory = _decodeQuizHistory(_prefs?.getString(quizHistoryKey));
     _certifications.addAll(
       _decodeCertifications(_prefs?.getString(certificationKey)),
+    );
+    _certificates.addAll(
+      _decodeCertificates(_prefs?.getString(certificatesKey)),
     );
 
     // Older installs only stored the latest result, so seed history from it.
@@ -257,6 +367,28 @@ class AssessmentService extends ChangeNotifier {
     } else if (_result == null && _history.isNotEmpty) {
       _result = _history.last;
     }
+
+    // Certifications passed before certificates existed still get one.
+    if (_migrateCertificates()) unawaited(_saveCertificates());
+  }
+
+  bool _migrateCertificates() {
+    var changed = false;
+    for (final level in CertificationLevel.values) {
+      final attempt = _certifications[level];
+      if (attempt == null || !attempt.passed) continue;
+      if (_certificates.containsKey(level)) continue;
+      _certificates[level] = CompletionCertificate(
+        verificationCode: _generateVerificationCode(),
+        level: level,
+        holderName: defaultCertificateHolder,
+        score: attempt.score,
+        total: attempt.total,
+        issuedAt: attempt.completedAt,
+      );
+      changed = true;
+    }
+    return changed;
   }
 
   static AssessmentResult? _decodeResult(String? raw) {
@@ -340,5 +472,27 @@ class AssessmentService extends ChangeNotifier {
       // Corrupt certification data is ignored rather than blocking the app.
     }
     return attempts;
+  }
+
+  static Map<CertificationLevel, CompletionCertificate> _decodeCertificates(
+    String? raw,
+  ) {
+    final certificates = <CertificationLevel, CompletionCertificate>{};
+    if (raw == null || raw.isEmpty) return certificates;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        for (final item in decoded) {
+          if (item is! Map<String, dynamic>) continue;
+          final certificate = CompletionCertificate.fromJson(item);
+          if (certificate == null) continue;
+          // Keep the earliest issued certificate if duplicates ever exist.
+          certificates.putIfAbsent(certificate.level, () => certificate);
+        }
+      }
+    } catch (_) {
+      // Corrupt certificate data is ignored rather than blocking the app.
+    }
+    return certificates;
   }
 }

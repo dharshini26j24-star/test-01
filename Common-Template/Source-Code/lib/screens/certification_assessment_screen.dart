@@ -4,8 +4,10 @@ import '../data/certification_content.dart';
 import '../l10n/app_strings.dart';
 import '../models/certification.dart';
 import '../services/assessment_scope.dart';
+import '../services/auth_scope.dart';
 import '../services/progress_scope.dart';
 import '../theme/app_theme.dart';
+import 'certificate_screen.dart';
 
 /// Runs one certification assessment, then shows the result and review.
 class CertificationAssessmentScreen extends StatefulWidget {
@@ -49,9 +51,15 @@ class _CertificationAssessmentScreenState
     setState(() => _submitting = true);
     final assessment = AssessmentScope.of(context);
     final progress = ProgressScope.of(context);
+    final strings = AppStrings.of(context);
+    final holderName = certificateHolderName(
+      AuthScope.of(context).currentEmail,
+      strings.certDefaultHolder,
+    );
     final attempt = await assessment.submitCertification(
       widget.assessment.level,
       Map<String, int>.from(_selected),
+      holderName: holderName,
     );
     await progress.recordActivity();
     if (!mounted) return;
@@ -342,6 +350,7 @@ class _CertificationResult extends StatelessWidget {
     final isFinal = assessment.level == CertificationLevel.finalCertification;
     final next = _nextAssessment;
     final assessmentService = AssessmentScope.of(context);
+    final certificate = assessmentService.certificateFor(assessment.level);
     final canContinue =
         next != null && assessmentService.isCertificationUnlocked(next.level);
 
@@ -504,6 +513,33 @@ class _CertificationResult extends StatelessWidget {
                                 height: 1.45,
                               ),
                             ),
+                            if (certificate != null) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                strings.certVerificationCode(
+                                  certificate.verificationCode,
+                                ),
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              FilledButton.tonalIcon(
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => CertificateScreen(
+                                      certificate: certificate,
+                                    ),
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.workspace_premium_rounded,
+                                ),
+                                label: Text(strings.certViewCertificate),
+                              ),
+                            ],
                           ],
                         ),
                       ),

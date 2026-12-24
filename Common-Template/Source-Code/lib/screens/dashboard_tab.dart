@@ -11,6 +11,7 @@ import '../services/assessment_scope.dart';
 import '../services/progress_scope.dart';
 import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
+import 'certificate_screen.dart';
 import 'certification_hub_screen.dart';
 import 'quiz_screen.dart';
 
@@ -445,6 +446,8 @@ class _CertificationSummaryCard extends StatelessWidget {
     final assessment = AssessmentScope.of(context);
     final total = kCertificationAssessments.length;
     final earned = assessment.certifiedCount;
+    final certificates = assessment.certificates;
+    final latestCertificate = certificates.isEmpty ? null : certificates.last;
 
     return Card(
       color: scheme.surfaceContainerLow,
@@ -517,17 +520,31 @@ class _CertificationSummaryCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CertificationHubScreen(),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CertificationHubScreen(),
+                    ),
                   ),
+                  icon: const Icon(Icons.emoji_events_rounded),
+                  label: Text(strings.certDashboardOpen),
                 ),
-                icon: const Icon(Icons.emoji_events_rounded),
-                label: Text(strings.certDashboardOpen),
-              ),
+                if (latestCertificate != null)
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            CertificateScreen(certificate: latestCertificate),
+                      ),
+                    ),
+                    icon: const Icon(Icons.workspace_premium_rounded),
+                    label: Text(strings.certViewCertificate),
+                  ),
+              ],
             ),
           ],
         ),
