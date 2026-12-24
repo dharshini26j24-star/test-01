@@ -1,39 +1,149 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/learning_content.dart';
 import '../l10n/app_strings.dart';
 import '../models/learning.dart';
+import '../services/content_scope.dart';
+import '../services/library_scope.dart';
+import '../services/library_service.dart';
 import '../services/progress_scope.dart';
 import '../utils/learning_visuals.dart';
 
-/// Full lesson reader with completion tracking and previous/next navigation.
-class LessonScreen extends StatelessWidget {
+/// Full lesson reader with bookmarks, offline saving, reading progress and
+/// completion tracking, plus previous/next navigation.
+class LessonScreen extends StatefulWidget {
   const LessonScreen({super.key, required this.module, required this.lesson});
 
   final LearningModule module;
   final Lesson lesson;
 
+  @override
+  State<LessonScreen> createState() => _LessonScreenState();
+}
+
+class _LessonScreenState extends State<LessonScreen> {
+  final ScrollController _scrollController = ScrollController();
+  double _progress = 0;
+  double _lastSavedProgress = 0;
+  double _initialProgress = 0;
+  bool _ready = false;
+  bool _restoring = false;
+  LibraryService? _library;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_ready) return;
+    _ready = true;
+    final library = LibraryScope.maybeOf(context);
+    _library = library;
+    if (library == null) return;
+    _initialProgress = library.readingProgressFor(widget.lesson.id);
+    _lastSavedProgress = _initialProgress;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(library.markOpened(widget.lesson.id));
+      _restoreAndMeasure();
+    });
+  }
+
+  @override
+  void dispose() {
+    final library = _library;
+    if (library != null && (_progress - _lastSavedProgress).abs() >= 0.005) {
+      unawaited(library.saveReadingProgress(widget.lesson.id, _progress));
+    }
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _restoreAndMeasure() {
+    if (!_scrollController.hasClients) return;
+    final maxExtent = _scrollController.position.maxScrollExtent;
+    if (maxExtent <= 0) {
+      _updateProgress(1);
+      return;
+    }
+    if (_initialProgress > 0.01 && _initialProgress < 0.999) {
+      _restoring = true;
+      _scrollController.jumpTo(
+        (_initialProgress * maxExtent).clamp(0, maxExtent),
+      );
+      _restoring = false;
+    }
+    _measure();
+  }
+
+  void _onScroll() {
+    if (_restoring) return;
+    _measure();
+  }
+
+  void _measure() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    final maxExtent = position.maxScrollExtent;
+    final value = maxExtent <= 0
+        ? 1.0
+        : (position.pixels / maxExtent).clamp(0.0, 1.0);
+    _updateProgress(value);
+  }
+
+  void _updateProgress(double value) {
+    final rounded = value.clamp(0.0, 1.0);
+    if ((rounded - _progress).abs() >= 0.01) {
+      setState(() => _progress = rounded);
+    } else {
+      _progress = rounded;
+    }
+    final library = _library;
+    if (library == null) return;
+    if ((rounded - _lastSavedProgress).abs() >= 0.05 ||
+        rounded >= 0.999 && _lastSavedProgress < 0.999) {
+      _lastSavedProgress = rounded;
+      unawaited(library.saveReadingProgress(widget.lesson.id, rounded));
+    }
+  }
+
   void _openLesson(BuildContext context, Lesson target) {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => LessonScreen(module: module, lesson: target),
+        builder: (_) => LessonScreen(module: widget.module, lesson: target),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild when an administrator changes lessons or quizzes.
+    ContentScope.maybeOf(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final strings = AppStrings.of(context);
     final progress = ProgressScope.of(context);
+    final library = LibraryScope.maybeOf(context);
     final languageCode = strings.locale.languageCode;
+    final lesson = widget.lesson;
+    final module = widget.module;
     final index = kAllLessons.indexWhere((item) => item.id == lesson.id);
     final previous = index > 0 ? kAllLessons[index - 1] : null;
     final next = index >= 0 && index < kAllLessons.length - 1
         ? kAllLessons[index + 1]
         : null;
     final completed = progress.isLessonCompleted(lesson.id);
+    final completedAt = progress.lessonCompletedAt(lesson.id);
+    final bookmarked = library?.isBookmarked(lesson.id) ?? false;
+    final savedOffline = library?.isSavedOffline(lesson.id) ?? false;
     final accent = moduleColor(module.id);
 
     return Scaffold(
@@ -43,9 +153,42 @@ class LessonScreen extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(3),
+          child: LinearProgressIndicator(value: _progress, minHeight: 3),
+        ),
+        actions: [
+          if (library != null) ...[
+            IconButton(
+              key: const ValueKey('lesson-bookmark-button'),
+              tooltip: bookmarked
+                  ? strings.removeBookmark
+                  : strings.addBookmark,
+              icon: Icon(
+                bookmarked
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+              ),
+              onPressed: () => library.toggleBookmark(lesson.id),
+            ),
+            IconButton(
+              key: const ValueKey('lesson-offline-button'),
+              tooltip: savedOffline
+                  ? strings.removeOffline
+                  : strings.saveOffline,
+              icon: Icon(
+                savedOffline
+                    ? Icons.offline_pin_rounded
+                    : Icons.download_for_offline_outlined,
+              ),
+              onPressed: () => library.toggleSavedOffline(lesson.id),
+            ),
+          ],
+        ],
       ),
       body: SafeArea(
         child: ListView(
+          controller: _scrollController,
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
           children: [
             Center(
@@ -77,8 +220,74 @@ class LessonScreen extends StatelessWidget {
                             label: strings.lessonCompleted,
                             color: scheme.primary,
                           ),
+                        if (completed && completedAt != null)
+                          _MetaPill(
+                            icon: Icons.event_available_rounded,
+                            label: strings.lessonCompletedOn(
+                              strings.certDate(completedAt),
+                            ),
+                            color: scheme.primary,
+                          ),
+                        if (savedOffline)
+                          _MetaPill(
+                            icon: Icons.offline_pin_rounded,
+                            label: strings.savedOffline,
+                            color: scheme.tertiary,
+                          ),
                       ],
                     ),
+                    if (library != null) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            key: const ValueKey('lesson-bookmark-action'),
+                            onPressed: () => library.toggleBookmark(lesson.id),
+                            icon: Icon(
+                              bookmarked
+                                  ? Icons.bookmark_rounded
+                                  : Icons.bookmark_border_rounded,
+                              size: 18,
+                            ),
+                            label: Text(
+                              bookmarked
+                                  ? strings.removeBookmark
+                                  : strings.addBookmark,
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            key: const ValueKey('lesson-offline-action'),
+                            onPressed: () =>
+                                library.toggleSavedOffline(lesson.id),
+                            icon: Icon(
+                              savedOffline
+                                  ? Icons.offline_pin_rounded
+                                  : Icons.download_for_offline_outlined,
+                              size: 18,
+                            ),
+                            label: Text(
+                              savedOffline
+                                  ? strings.removeOffline
+                                  : strings.saveOffline,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_progress > 0) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          strings.readingProgressLabel(
+                            (_progress * 100).round(),
+                          ),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
                     const SizedBox(height: 18),
                     Text(
                       lesson.title.resolve(languageCode),
@@ -130,42 +339,44 @@ class LessonScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 18),
                     ],
-                    _CalloutCard(
-                      icon: Icons.fact_check_outlined,
-                      color: accent,
-                      title: strings.lessonTakeaways,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final takeaway in lesson.takeaways)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 3),
-                                    child: Icon(
-                                      Icons.check_circle_rounded,
-                                      size: 18,
-                                      color: accent,
+                    if (lesson.takeaways.isNotEmpty) ...[
+                      _CalloutCard(
+                        icon: Icons.fact_check_outlined,
+                        color: accent,
+                        title: strings.lessonTakeaways,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final takeaway in lesson.takeaways)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 3),
+                                      child: Icon(
+                                        Icons.check_circle_rounded,
+                                        size: 18,
+                                        color: accent,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      takeaway.resolve(languageCode),
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(height: 1.5),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        takeaway.resolve(languageCode),
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(height: 1.5),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 22),
+                      const SizedBox(height: 22),
+                    ],
                     if (completed)
                       OutlinedButton.icon(
                         onPressed: () =>
@@ -304,11 +515,13 @@ class _MetaPill extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

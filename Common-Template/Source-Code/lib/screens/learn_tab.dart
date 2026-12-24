@@ -5,6 +5,7 @@ import '../l10n/app_strings.dart';
 import '../models/assessment.dart';
 import '../models/learning.dart';
 import '../services/assessment_scope.dart';
+import '../services/content_scope.dart';
 import '../services/progress_scope.dart';
 import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
@@ -17,6 +18,7 @@ import 'faq_screen.dart';
 import 'glossary_screen.dart';
 import 'learning_assistant_screen.dart';
 import 'lesson_screen.dart';
+import 'library_screen.dart';
 import 'public_domain_guide_screen.dart';
 import 'quiz_hub_screen.dart';
 import 'search_screen.dart';
@@ -27,6 +29,7 @@ class LearnTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ContentScope.of(context);
     final assessment = AssessmentScope.of(context);
     final result = assessment.result;
     final progress = ProgressScope.of(context);
@@ -50,6 +53,8 @@ class LearnTab extends StatelessWidget {
                 else
                   _PathSummary(result: result),
                 const SizedBox(height: 20),
+                const _GuideBanner(kind: _GuideKind.myLibrary),
+                const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.learningAssistant),
                 const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.copyrightBasics),
@@ -348,6 +353,7 @@ class _PathSummary extends StatelessWidget {
 }
 
 enum _GuideKind {
+  myLibrary,
   learningAssistant,
   copyrightBasics,
   glossary,
@@ -380,6 +386,15 @@ class _GuideBanner extends StatelessWidget {
     final WidgetBuilder pageBuilder;
 
     switch (kind) {
+      case _GuideKind.myLibrary:
+        iconData = Icons.collections_bookmark_rounded;
+        title = strings.libraryBannerTitle;
+        subtitle = strings.libraryBannerSubtitle;
+        buttonLabel = strings.libraryBannerButton;
+        buttonIcon = Icons.bookmarks_rounded;
+        accent = scheme.primary;
+        cardColor = scheme.primaryContainer.withValues(alpha: 0.4);
+        pageBuilder = (_) => const LibraryScreen();
       case _GuideKind.learningAssistant:
         iconData = Icons.auto_awesome_rounded;
         title = strings.assistantBannerTitle;

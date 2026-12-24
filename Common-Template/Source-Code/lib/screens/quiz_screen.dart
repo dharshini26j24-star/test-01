@@ -4,6 +4,7 @@ import '../data/learning_content.dart';
 import '../l10n/app_strings.dart';
 import '../models/quiz.dart';
 import '../services/assessment_scope.dart';
+import '../services/content_scope.dart';
 import '../services/progress_scope.dart';
 import 'lesson_screen.dart';
 
@@ -78,9 +79,55 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ContentScope.maybeOf(context);
     final strings = AppStrings.of(context);
     final languageCode = strings.locale.languageCode;
     final attempt = _attempt;
+
+    if (widget.quiz.questions.isEmpty) {
+      final theme = Theme.of(context);
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.quiz.title.resolve(languageCode),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.quiz_outlined,
+                  size: 52,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  strings.quizUnavailableTitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  strings.quizUnavailableBody,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(

@@ -15,4 +15,7 @@ class ProgressScope extends InheritedNotifier<ProgressService> {
     assert(scope != null, 'No ProgressScope found in the widget tree.');
     return scope!.notifier!;
   }
+
+  static ProgressService? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ProgressScope>()?.notifier;
 }

@@ -5,6 +5,7 @@ import '../data/quiz_content.dart';
 import '../l10n/app_strings.dart';
 import '../models/quiz.dart';
 import '../services/assessment_scope.dart';
+import '../services/content_scope.dart';
 import '../theme/app_theme.dart';
 import '../utils/learning_visuals.dart';
 import 'quiz_screen.dart';
@@ -20,17 +21,21 @@ class QuizHubScreen extends StatelessWidget {
 
   Quiz? _quizForAttempt(QuizAttempt attempt) {
     for (final quiz in kQuizzes) {
-      if (quiz.id == attempt.quizId) return quiz;
+      if (quiz.id == attempt.quizId && quiz.questions.isNotEmpty) return quiz;
     }
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    ContentScope.of(context);
     final theme = Theme.of(context);
     final strings = AppStrings.of(context);
     final assessment = AssessmentScope.of(context);
     final weakTopics = assessment.weakTopics;
+    final activeQuizzes = kQuizzes
+        .where((quiz) => quiz.questions.isNotEmpty)
+        .toList(growable: false);
 
     return Scaffold(
       appBar: AppBar(
@@ -107,7 +112,7 @@ class QuizHubScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 22),
-                    for (final quiz in kQuizzes)
+                    for (final quiz in activeQuizzes)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _QuizCard(

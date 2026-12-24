@@ -25,15 +25,29 @@ enum AuthError {
   invalidRecovery,
 }
 
+/// Access level for a local LICENSIA account.
+enum UserRole { learner, admin }
+
+/// Public account details shown in the admin panel (never includes hashes).
+class LocalUser {
+  const LocalUser({
+    required this.email,
+    required this.role,
+    required this.createdAt,
+  });
+
+  final String email;
+  final UserRole role;
+  final DateTime? createdAt;
+
+  bool get isAdmin => role == UserRole.admin;
+}
+
 /// Outcome of an authentication operation.
 class AuthResult {
-  const AuthResult.success({this.recoveryCode})
-      : ok = true,
-        error = null;
+  const AuthResult.success({this.recoveryCode}) : ok = true, error = null;
 
-  const AuthResult.failure(this.error)
-      : ok = false,
-        recoveryCode = null;
+  const AuthResult.failure(this.error) : ok = false, recoveryCode = null;
 
   final bool ok;
   final AuthError? error;
@@ -50,6 +64,7 @@ class AuthResult {
 class AuthService extends ChangeNotifier {
   AuthService(this._prefs, {this.iterations = 60000}) {
     _currentEmail = _prefs.getString(_sessionKey);
+    _migrateAdminRole();
   }
 
   static const String _usersKey = 'licensia.auth.users';
@@ -64,6 +79,100 @@ class AuthService extends ChangeNotifier {
 
   bool get isLoggedIn => _currentEmail != null;
   String? get currentEmail => _currentEmail;
+
+  UserRole? get currentRole {
+    final email = _currentEmail;
+    if (email == null) return null;
+    return roleFor(email);
+  }
+
+  bool get isAdmin => currentRole == UserRole.admin;
+
+  UserRole roleFor(String email) {
+    final record = _readUsers()[email.trim().toLowerCase()];
+    if (record is Map<String, dynamic> && record['role'] == 'admin') {
+      return UserRole.admin;
+    }
+    return UserRole.learner;
+  }
+
+  /// All local accounts ordered by creation time, without password data.
+  List<LocalUser> get users {
+    final users = _readUsers();
+    final result = <LocalUser>[];
+    for (final entry in users.entries) {
+      final record = entry.value;
+      if (record is! Map<String, dynamic>) continue;
+      result.add(
+        LocalUser(
+          email: entry.key,
+          role: record['role'] == 'admin' ? UserRole.admin : UserRole.learner,
+          createdAt: DateTime.tryParse(record['createdAt'] as String? ?? ''),
+        ),
+      );
+    }
+    result.sort((a, b) {
+      final aDate = a.createdAt;
+      final bDate = b.createdAt;
+      if (aDate != null && bDate != null) {
+        final byDate = aDate.compareTo(bDate);
+        if (byDate != 0) return byDate;
+      } else if (aDate != null) {
+        return -1;
+      } else if (bDate != null) {
+        return 1;
+      }
+      return a.email.compareTo(b.email);
+    });
+    return List<LocalUser>.unmodifiable(result);
+  }
+
+  int get adminCount =>
+      users.where((user) => user.role == UserRole.admin).length;
+
+  /// Promotes or demotes a local account while keeping at least one admin.
+  Future<bool> setUserRole(String email, UserRole role) async {
+    final normalized = email.trim().toLowerCase();
+    final users = _readUsers();
+    final record = users[normalized];
+    if (record is! Map<String, dynamic>) return false;
+
+    final currentlyAdmin = record['role'] == 'admin';
+    if (currentlyAdmin &&
+        role != UserRole.admin &&
+        users.values
+                .where((item) => item is Map && item['role'] == 'admin')
+                .length <=
+            1) {
+      return false;
+    }
+    record['role'] = role == UserRole.admin ? 'admin' : 'learner';
+    users[normalized] = record;
+    await _writeUsers(users);
+    notifyListeners();
+    return true;
+  }
+
+  /// Deletes another local account; the signed-in user and the last admin
+  /// cannot be removed.
+  Future<bool> deleteUser(String email) async {
+    final normalized = email.trim().toLowerCase();
+    if (normalized == _currentEmail) return false;
+    final users = _readUsers();
+    final record = users[normalized];
+    if (record is! Map<String, dynamic>) return false;
+    if (record['role'] == 'admin' &&
+        users.values
+                .where((item) => item is Map && item['role'] == 'admin')
+                .length <=
+            1) {
+      return false;
+    }
+    users.remove(normalized);
+    await _writeUsers(users);
+    notifyListeners();
+    return true;
+  }
 
   static AuthError? validateEmail(String email) {
     final value = email.trim();
@@ -84,7 +193,9 @@ class AuthService extends ChangeNotifier {
     if (emailError != null) return AuthResult.failure(emailError);
 
     final issues = PasswordPolicy.unmet(password);
-    if (issues.isNotEmpty) return const AuthResult.failure(AuthError.weakPassword);
+    if (issues.isNotEmpty) {
+      return const AuthResult.failure(AuthError.weakPassword);
+    }
     if (password != confirmPassword) {
       return const AuthResult.failure(AuthError.passwordsDoNotMatch);
     }
@@ -97,6 +208,9 @@ class AuthService extends ChangeNotifier {
     final salt = _generateSalt();
     final recoveryCode = _generateRecoveryCode();
     final recoverySalt = _generateSalt();
+    final hasAdmin = users.values.any(
+      (record) => record is Map && record['role'] == 'admin',
+    );
 
     users[normalized] = <String, dynamic>{
       'salt': base64Encode(salt),
@@ -104,9 +218,14 @@ class AuthService extends ChangeNotifier {
       'iterations': iterations,
       'recoverySalt': base64Encode(recoverySalt),
       'recoveryHash': base64Encode(
-        _hashPassword(_normalizeRecovery(recoveryCode), recoverySalt, iterations),
+        _hashPassword(
+          _normalizeRecovery(recoveryCode),
+          recoverySalt,
+          iterations,
+        ),
       ),
       'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'role': hasAdmin ? 'learner' : 'admin',
     };
 
     await _writeUsers(users);
@@ -257,6 +376,23 @@ class AuthService extends ChangeNotifier {
 
   Future<void> _writeUsers(Map<String, dynamic> users) =>
       _prefs.setString(_usersKey, jsonEncode(users));
+
+  /// Existing installs created before roles existed: the first account becomes
+  /// the local admin so the admin panel remains reachable.
+  void _migrateAdminRole() {
+    final users = _readUsers();
+    if (users.isEmpty) return;
+    final hasAdmin = users.values.any(
+      (record) => record is Map && record['role'] == 'admin',
+    );
+    if (hasAdmin) return;
+    final firstKey = users.keys.first;
+    final first = users[firstKey];
+    if (first is Map<String, dynamic>) {
+      first['role'] = 'admin';
+      unawaited(_writeUsers(users));
+    }
+  }
 
   List<int> _generateSalt() {
     final random = Random.secure();

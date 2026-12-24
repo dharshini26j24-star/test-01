@@ -8,6 +8,7 @@ import '../models/assessment.dart';
 import '../models/learning.dart';
 import '../models/quiz.dart';
 import '../services/assessment_scope.dart';
+import '../services/content_scope.dart';
 import '../services/progress_scope.dart';
 import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
@@ -23,6 +24,7 @@ class DashboardTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ContentScope.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final strings = AppStrings.of(context);
@@ -718,7 +720,7 @@ class _WeakTopicsSection extends StatelessWidget {
 
   Quiz? _quizForModule(LearningModuleId moduleId) {
     for (final quiz in kQuizzes) {
-      if (quiz.moduleId == moduleId) return quiz;
+      if (quiz.moduleId == moduleId && quiz.questions.isNotEmpty) return quiz;
     }
     return null;
   }

@@ -25,6 +25,7 @@ class ProgressService extends ChangeNotifier {
   final DateTime Function() _clock;
   final Set<AssessmentTopic> _completedTopics = <AssessmentTopic>{};
   final Set<String> _completedLessons = <String>{};
+  final Map<String, DateTime> _lessonCompletedAt = <String, DateTime>{};
   final Set<String> _activeDates = <String>{};
 
   Set<AssessmentTopic> get completedTopics =>
@@ -47,6 +48,28 @@ class ProgressService extends ChangeNotifier {
   bool isLessonCompleted(String lessonId) =>
       _completedLessons.contains(lessonId);
 
+  /// When a lesson was marked complete on this device, if recorded.
+  DateTime? lessonCompletedAt(String lessonId) => _lessonCompletedAt[lessonId];
+
+  /// Most recently completed lessons first, limited to [limit] entries.
+  List<String> recentlyCompletedLessons({int limit = 5}) {
+    final ids = _completedLessons.toList();
+    ids.sort((a, b) {
+      final aDate = _lessonCompletedAt[a];
+      final bDate = _lessonCompletedAt[b];
+      if (aDate != null && bDate != null) return bDate.compareTo(aDate);
+      if (aDate != null) return -1;
+      if (bDate != null) return 1;
+      return a.compareTo(b);
+    });
+    if (ids.length <= limit) return List<String>.unmodifiable(ids);
+    return List<String>.unmodifiable(ids.sublist(0, limit));
+  }
+
+  /// Fraction of active lessons completed (`completedLessonCount / total`).
+  double get lessonCompletionRatio =>
+      totalLessons == 0 ? 0 : completedLessonCount / totalLessons;
+
   int completedLessonsFor(LearningModule module) => module.lessons
       .where((lesson) => _completedLessons.contains(lesson.id))
       .length;
@@ -64,6 +87,11 @@ class ProgressService extends ChangeNotifier {
     final changed = completed
         ? _completedLessons.add(lessonId)
         : _completedLessons.remove(lessonId);
+    if (completed) {
+      _lessonCompletedAt.putIfAbsent(lessonId, _clock);
+    } else {
+      _lessonCompletedAt.remove(lessonId);
+    }
     if (!changed) return;
 
     if (completed) {
@@ -142,6 +170,7 @@ class ProgressService extends ChangeNotifier {
   Future<void> reset() async {
     _completedTopics.clear();
     _completedLessons.clear();
+    _lessonCompletedAt.clear();
     _activeDates.clear();
     notifyListeners();
     await _prefs?.remove(storageKey);
@@ -156,6 +185,10 @@ class ProgressService extends ChangeNotifier {
             .map((topic) => topic.name)
             .toList(growable: false),
         'completedLessons': _completedLessons.toList(growable: false)..sort(),
+        'completedLessonDates': {
+          for (final entry in _lessonCompletedAt.entries)
+            entry.key: entry.value.toIso8601String(),
+        },
         'activeDates': dates,
       }),
     );
@@ -182,6 +215,20 @@ class ProgressService extends ChangeNotifier {
         for (final id in lessons) {
           if (id is String && moduleForLesson(id) != null) {
             _completedLessons.add(id);
+          }
+        }
+      }
+
+      final lessonDates = decoded['completedLessonDates'];
+      if (lessonDates is Map) {
+        for (final entry in lessonDates.entries) {
+          final id = entry.key;
+          final value = entry.value;
+          if (id is String &&
+              value is String &&
+              _completedLessons.contains(id)) {
+            final parsed = DateTime.tryParse(value);
+            if (parsed != null) _lessonCompletedAt[id] = parsed;
           }
         }
       }

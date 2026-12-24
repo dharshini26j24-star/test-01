@@ -3,16 +3,35 @@ import '../models/learning.dart';
 import 'learning_modules_part_one.dart';
 import 'learning_modules_part_two.dart';
 
-/// All six modules in curriculum order: 6 modules with 11 lessons.
-const List<LearningModule> kLearningModules = [
+/// Bundled modules in curriculum order: 6 modules with 11 lessons.
+const List<LearningModule> kBundledLearningModules = [
   ...kLearningModulesPartOne,
   ...kLearningModulesPartTwo,
 ];
 
-/// All eleven lessons in curriculum order.
-final List<Lesson> kAllLessons = [
+/// Active modules shown to learners. The admin panel can edit lessons and
+/// [ContentService] keeps this list in sync with locally saved overrides.
+final List<LearningModule> kLearningModules = List<LearningModule>.of(
+  kBundledLearningModules,
+);
+
+/// All lessons in curriculum order, rebuilt whenever content changes.
+final List<Lesson> kAllLessons = <Lesson>[
   for (final module in kLearningModules) ...module.lessons,
 ];
+
+/// Replaces the active modules and rebuilds the flattened lesson list.
+void syncLearningContent(List<LearningModule> modules) {
+  kLearningModules
+    ..clear()
+    ..addAll(modules);
+  kAllLessons
+    ..clear()
+    ..addAll([for (final module in kLearningModules) ...module.lessons]);
+}
+
+/// Restores the bundled learning content.
+void resetLearningContent() => syncLearningContent(kBundledLearningModules);
 
 Lesson? findLessonById(String id) {
   for (final lesson in kAllLessons) {

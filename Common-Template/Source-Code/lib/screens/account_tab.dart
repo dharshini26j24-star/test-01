@@ -4,8 +4,11 @@ import '../l10n/app_strings.dart';
 import '../services/auth_scope.dart';
 import '../services/locale_scope.dart';
 import '../widgets/language_menu_button.dart';
+import 'admin_panel_screen.dart';
 import 'auth_screen.dart';
 import 'change_password_screen.dart';
+import 'feedback_screen.dart';
+import 'library_screen.dart';
 
 class AccountTab extends StatelessWidget {
   const AccountTab({super.key});
@@ -126,7 +129,9 @@ class AccountTab extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                strings.signedInOnDevice,
+                                auth.isAdmin
+                                    ? '${strings.signedInOnDevice} · ${strings.adminRoleAdmin}'
+                                    : strings.signedInOnDevice,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
@@ -155,15 +160,67 @@ class AccountTab extends StatelessWidget {
                       ),
                       const Divider(height: 1),
                       ListTile(
+                        key: const ValueKey('account-library-tile'),
+                        leading: const Icon(Icons.collections_bookmark_rounded),
+                        title: Text(strings.libraryTitle),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const LibraryScreen(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        key: const ValueKey('account-feedback-tile'),
+                        leading: const Icon(Icons.feedback_outlined),
+                        title: Text(strings.feedbackTileTitle),
+                        subtitle: Text(strings.feedbackTileSubtitle),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const FeedbackScreen(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
                         leading: const Icon(Icons.language_rounded),
                         title: Text(strings.language),
                         subtitle: Text(locale.languageLabel),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => showLanguagePicker(context),
                       ),
+                      if (auth.isAdmin) ...[
+                        const Divider(height: 1),
+                        ListTile(
+                          key: const ValueKey('account-admin-tile'),
+                          leading: Icon(
+                            Icons.admin_panel_settings_rounded,
+                            color: scheme.primary,
+                          ),
+                          title: Text(
+                            strings.adminTitle,
+                            style: TextStyle(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          subtitle: Text(strings.adminEntrySubtitle),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AdminPanelScreen(),
+                            ),
+                          ),
+                        ),
+                      ],
                       const Divider(height: 1),
                       ListTile(
-                        leading: Icon(Icons.logout_rounded, color: scheme.error),
+                        leading: Icon(
+                          Icons.logout_rounded,
+                          color: scheme.error,
+                        ),
                         title: Text(
                           strings.logout,
                           style: TextStyle(

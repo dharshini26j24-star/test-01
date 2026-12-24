@@ -15,6 +15,44 @@ class QuizQuestion {
   final List<LocalizedText> options;
   final int correctIndex;
   final LocalizedText explanation;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'prompt': prompt.toJson(),
+    'options': options.map((option) => option.toJson()).toList(),
+    'correctIndex': correctIndex,
+    'explanation': explanation.toJson(),
+  };
+
+  static QuizQuestion? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final id = value['id'];
+    final prompt = LocalizedText.fromJson(value['prompt']);
+    final rawOptions = value['options'];
+    final correctIndex = value['correctIndex'];
+    final explanation = LocalizedText.fromJson(value['explanation']);
+    if (id is! String || id.trim().isEmpty) return null;
+    if (prompt == null || explanation == null) return null;
+    if (rawOptions is! List) return null;
+    final options = <LocalizedText>[];
+    for (final item in rawOptions) {
+      final option = LocalizedText.fromJson(item);
+      if (option != null) options.add(option);
+    }
+    if (options.length < 2) return null;
+    if (correctIndex is! int ||
+        correctIndex < 0 ||
+        correctIndex >= options.length) {
+      return null;
+    }
+    return QuizQuestion(
+      id: id.trim(),
+      prompt: prompt,
+      options: List<LocalizedText>.unmodifiable(options),
+      correctIndex: correctIndex,
+      explanation: explanation,
+    );
+  }
 }
 
 /// A short practice quiz linked to one learning module.
@@ -32,6 +70,53 @@ class Quiz {
   final LocalizedText title;
   final LocalizedText description;
   final List<QuizQuestion> questions;
+
+  Quiz copyWith({List<QuizQuestion>? questions}) => Quiz(
+    id: id,
+    moduleId: moduleId,
+    title: title,
+    description: description,
+    questions: questions ?? this.questions,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'moduleId': moduleId.name,
+    'title': title.toJson(),
+    'description': description.toJson(),
+    'questions': questions.map((question) => question.toJson()).toList(),
+  };
+
+  static Quiz? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final id = value['id'];
+    final moduleName = value['moduleId'];
+    final title = LocalizedText.fromJson(value['title']);
+    final description = LocalizedText.fromJson(value['description']);
+    final rawQuestions = value['questions'];
+    if (id is! String || id.trim().isEmpty) return null;
+    if (title == null || description == null || rawQuestions is! List) {
+      return null;
+    }
+    LearningModuleId? moduleId;
+    for (final candidate in LearningModuleId.values) {
+      if (candidate.name == moduleName) moduleId = candidate;
+    }
+    if (moduleId == null) return null;
+    final questions = <QuizQuestion>[];
+    final seenIds = <String>{};
+    for (final item in rawQuestions) {
+      final question = QuizQuestion.fromJson(item);
+      if (question != null && seenIds.add(question.id)) questions.add(question);
+    }
+    return Quiz(
+      id: id.trim(),
+      moduleId: moduleId,
+      title: title,
+      description: description,
+      questions: List<QuizQuestion>.unmodifiable(questions),
+    );
+  }
 }
 
 /// One automatically scored practice quiz attempt.

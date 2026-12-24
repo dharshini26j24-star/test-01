@@ -1,9 +1,10 @@
 import '../models/learning.dart';
 import '../models/quiz.dart';
 
-/// Six practice quizzes, one for each learning module. Every question has four
-/// options, one correct answer and a short explanation for instant feedback.
-const List<Quiz> kQuizzes = [
+/// Six bundled practice quizzes, one for each learning module. Every question
+/// has four options, one correct answer and a short explanation for instant
+/// feedback.
+const List<Quiz> kBundledQuizzes = [
   Quiz(
     id: 'copyright-basics',
     moduleId: LearningModuleId.copyrightBasics,
@@ -887,3 +888,17 @@ const List<Quiz> kQuizzes = [
     ],
   ),
 ];
+
+/// Active quizzes shown to learners; the admin panel edits this list through
+/// [ContentService].
+final List<Quiz> kQuizzes = List<Quiz>.of(kBundledQuizzes);
+
+/// Replaces the active quizzes.
+void syncQuizContent(List<Quiz> quizzes) {
+  kQuizzes
+    ..clear()
+    ..addAll(quizzes);
+}
+
+/// Restores the bundled practice quizzes.
+void resetQuizContent() => syncQuizContent(kBundledQuizzes);

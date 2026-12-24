@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/assessment.dart';
+import '../models/feedback.dart';
 import '../services/auth_service.dart';
 import '../utils/password_policy.dart';
 
@@ -1785,6 +1786,511 @@ class AppStrings {
     'Completing all lessons in a module also marks its topic as reviewed.',
     'ஒரு தொகுதியின் அனைத்துப் பாடங்களையும் முடித்தால் அதன் தலைப்பும் '
         'பார்த்ததாகக் குறிக்கப்படும்.',
+  );
+
+  // Library, bookmarks and offline reading
+  String get addBookmark => _s('Add bookmark', 'புக்மார்க் சேர்');
+
+  String get removeBookmark => _s('Remove bookmark', 'புக்மார்க் நீக்கு');
+
+  String get saveOffline => _s('Save for offline', 'ஆஃப்லைனுக்கு சேமி');
+
+  String get removeOffline => _s('Remove offline copy', 'ஆஃப்லைன் நகலை நீக்கு');
+
+  String get savedOffline => _s('Saved offline', 'ஆஃப்லைனில் சேமிக்கப்பட்டது');
+
+  String readingProgressLabel(int percent) =>
+      _s('Reading progress: $percent%', 'வாசிப்பு முன்னேற்றம்: $percent%');
+
+  String lessonCompletedOn(String date) =>
+      _s('Completed on $date', '$date அன்று முடிந்தது');
+
+  String get libraryTitle => _s('My library', 'என் நூலகம்');
+
+  String get libraryBannerTitle => _s('My library', 'என் நூலகம்');
+
+  String get libraryBannerSubtitle => _s(
+    'Bookmarks, offline lessons and where you left off.',
+    'புக்மார்க்குகள், ஆஃப்லைன் பாடங்கள் மற்றும் நீங்கள் நிறுத்திய இடம்.',
+  );
+
+  String get libraryBannerButton => _s('Open library', 'நூலகத்தைத் திற');
+
+  String get librarySummaryTitle =>
+      _s('Your reading space', 'உங்கள் வாசிப்பு இடம்');
+
+  String librarySummaryBody(int done, int total) => _s(
+    '$done of $total lessons marked complete',
+    '$total பாடங்களில் $done முடிந்ததாகக் குறிக்கப்பட்டுள்ளது',
+  );
+
+  String libraryStatBookmarks(int count) =>
+      _s('Bookmarks: $count', 'புக்மார்க்குகள்: $count');
+
+  String libraryStatOffline(int count) =>
+      _s('Offline: $count', 'ஆஃப்லைன்: $count');
+
+  String get continueReading => _s('Continue reading', 'வாசிப்பைத் தொடரவும்');
+
+  String get continueReadingAction => _s('Continue', 'தொடரவும்');
+
+  String get offlineReadings => _s('Saved offline', 'ஆஃப்லைனில் சேமித்தவை');
+
+  String get offlineLibraryNote => _s(
+    'Saved lessons stay readable without an internet connection on this device.',
+    'சேமித்த பாடங்கள் இந்தச் சாதனத்தில் இணையம் இல்லாமலும் படிக்கக்கூடியதாக '
+        'இருக்கும்.',
+  );
+
+  String get libraryContinueEmpty => _s(
+    'Open a lesson to pick up where you left off.',
+    'எங்கு நிறுத்தினீர்களோ அங்கிருந்து தொடர ஒரு பாடத்தைத் திறக்கவும்.',
+  );
+
+  String get libraryOfflineEmpty => _s(
+    'No offline lessons yet. Open a lesson and tap Save for offline.',
+    'ஆஃப்லைன் பாடங்கள் இன்னும் இல்லை. ஒரு பாடத்தைத் திறந்து ஆஃப்லைனுக்கு '
+        'சேமி என்பதைத் தட்டவும்.',
+  );
+
+  String get libraryBookmarksEmpty => _s(
+    'No bookmarks yet. Tap the bookmark icon in any lesson.',
+    'புக்மார்க்குகள் இன்னும் இல்லை. எந்தப் பாடத்திலும் புக்மார்க் ஐகானைத் '
+        'தட்டவும்.',
+  );
+
+  String get bookmarksTitle => _s('Bookmarks', 'புக்மார்க்குகள்');
+
+  // Learner feedback
+  String get feedbackTitle => _s('Send feedback', 'கருத்தை அனுப்பு');
+
+  String get feedbackTileTitle => _s('Send feedback', 'கருத்தை அனுப்பு');
+
+  String get feedbackTileSubtitle => _s(
+    'Share ideas or report a problem',
+    'யோசனைகளைப் பகிரவும் அல்லது சிக்கலைத் தெரிவிக்கவும்',
+  );
+
+  String get feedbackSubtitle => _s(
+    'Tell us what works, what is confusing or what you would like to see next. '
+        'Feedback is stored on this device.',
+    'எது சரியாக உள்ளது, எது குழப்பமாக உள்ளது அல்லது அடுத்து என்ன வேண்டும் '
+        'எனச் சொல்லுங்கள். கருத்து இந்தச் சாதனத்தில் சேமிக்கப்படும்.',
+  );
+
+  String get feedbackCategoryLabel => _s('Topic', 'தலைப்பு');
+
+  String get feedbackMessageLabel => _s('Your message', 'உங்கள் செய்தி');
+
+  String get feedbackMessageHint => _s(
+    'Describe the issue or idea...',
+    'சிக்கல் அல்லது யோசனையை விவரிக்கவும்...',
+  );
+
+  String get feedbackMessageRequired => _s(
+    'Write a short message first.',
+    'முதலில் ஒரு சிறிய செய்தியை எழுதுங்கள்.',
+  );
+
+  String get feedbackSubmit => _s('Send feedback', 'கருத்தை அனுப்பு');
+
+  String get feedbackSent => _s(
+    'Thanks! Your feedback was saved.',
+    'நன்றி! உங்கள் கருத்து சேமிக்கப்பட்டது.',
+  );
+
+  String get feedbackMineTitle => _s('Your feedback', 'உங்கள் கருத்துகள்');
+
+  String get feedbackMineEmpty => _s(
+    'You have not sent feedback yet.',
+    'நீங்கள் இன்னும் கருத்து அனுப்பவில்லை.',
+  );
+
+  String feedbackStatus(FeedbackStatus status) {
+    switch (status) {
+      case FeedbackStatus.newFeedback:
+        return _s('New', 'புதியது');
+      case FeedbackStatus.reviewing:
+        return _s('Reviewing', 'பரிசீலனையில்');
+      case FeedbackStatus.resolved:
+        return _s('Resolved', 'தீர்க்கப்பட்டது');
+    }
+  }
+
+  String get feedbackAdminNoteLabel => _s('Admin note', 'நிர்வாகக் குறிப்பு');
+
+  // Admin panel
+  String get adminTitle => _s('Admin panel', 'நிர்வாகப் பலகை');
+
+  String get adminSubtitle => _s(
+    'Manage local users, lessons, quizzes, questions and feedback.',
+    'உள்ளூர் பயனர்கள், பாடங்கள், வினாவிடைகள், வினாக்கள் மற்றும் கருத்துகளை '
+        'நிர்வகிக்கவும்.',
+  );
+
+  String get adminEntrySubtitle => _s(
+    'Manage users, content and feedback',
+    'பயனர்கள், உள்ளடக்கம் மற்றும் கருத்துகளை நிர்வகிக்கவும்',
+  );
+
+  String get adminTabOverview => _s('Overview', 'மேலோட்டம்');
+
+  String get adminTabUsers => _s('Users', 'பயனர்கள்');
+
+  String get adminTabLessons => _s('Lessons', 'பாடங்கள்');
+
+  String get adminTabQuizzes => _s('Quizzes', 'வினாவிடைகள்');
+
+  String get adminTabFeedback => _s('Feedback', 'கருத்துகள்');
+
+  String get adminAdminOnly =>
+      _s('Administrator access required.', 'நிர்வாகி அணுகல் தேவை.');
+
+  String get adminAdminOnlyBody => _s(
+    'Sign in with an administrator account on this device to open the admin '
+        'panel.',
+    'இந்தச் சாதனத்தில் நிர்வாகிக் கணக்கில் உள்நுழைந்து நிர்வாகப் பலகையைத் '
+        'திறக்கவும்.',
+  );
+
+  String get adminOverviewTitle => _s('Local workspace', 'உள்ளூர் பணியிடம்');
+
+  String get adminOverviewNote => _s(
+    'Everything is stored on this device. Changes apply immediately to the '
+        'learner experience.',
+    'அனைத்தும் இந்தச் சாதனத்தில் சேமிக்கப்படுகின்றன. மாற்றங்கள் உடனே பயனர் '
+        'அனுபவத்தில் பொருந்தும்.',
+  );
+
+  String get adminUsersLabel => _s('Local users', 'உள்ளூர் பயனர்கள்');
+
+  String get adminLessonsLabel => _s('Lessons', 'பாடங்கள்');
+
+  String get adminQuizzesLabel => _s('Quizzes', 'வினாவிடைகள்');
+
+  String get adminQuestionsLabel => _s('Questions', 'வினாக்கள்');
+
+  String get adminFeedbackLabel => _s('Feedback entries', 'கருத்துப் பதிவுகள்');
+
+  String get adminOpenFeedback =>
+      _s('New feedback waiting', 'காத்திருக்கும் புதிய கருத்து');
+
+  String get adminCustomContent =>
+      _s('Customized content', 'தனிப்பயன் உள்ளடக்கம்');
+
+  String get adminBundledContent =>
+      _s('Bundled content', 'இணைக்கப்பட்ட உள்ளடக்கம்');
+
+  String get adminResetContent =>
+      _s('Restore bundled content', 'இணைக்கப்பட்ட உள்ளடக்கத்தை மீட்டமை');
+
+  String get adminResetContentTitle =>
+      _s('Restore bundled content?', 'இணைக்கப்பட்ட உள்ளடக்கத்தை மீட்டமையா?');
+
+  String get adminResetContentBody => _s(
+    'This replaces all edited lessons, quizzes and questions with the original '
+        'bundled curriculum.',
+    'திருத்தப்பட்ட அனைத்துப் பாடங்கள், வினாவிடைகள் மற்றும் வினாக்களையும் மூல '
+        'இணைக்கப்பட்ட பாடத்திட்டத்தால் மாற்றும்.',
+  );
+
+  String get adminResetConfirm => _s('Restore', 'மீட்டமை');
+
+  String get adminResetDone => _s(
+    'Bundled content restored.',
+    'இணைக்கப்பட்ட உள்ளடக்கம் மீட்டமைக்கப்பட்டது.',
+  );
+
+  String get cancelAction => _s('Cancel', 'ரத்து');
+
+  String get saveAction => _s('Save', 'சேமி');
+
+  String get deleteAction => _s('Delete', 'நீக்கு');
+
+  String get editAction => _s('Edit', 'திருத்து');
+
+  String get addAction => _s('Add', 'சேர்');
+
+  String get closeAction => _s('Close', 'மூடு');
+
+  String get adminUsersTitle => _s('Users', 'பயனர்கள்');
+
+  String adminUsersSummary(int total, int admins) => _s(
+    '$total accounts · $admins admins',
+    '$total கணக்குகள் · $admins நிர்வாகிகள்',
+  );
+
+  String get adminRoleAdmin => _s('Admin', 'நிர்வாகி');
+
+  String get adminRoleLearner => _s('Learner', 'கற்பவர்');
+
+  String get adminYou => _s('You', 'நீங்கள்');
+
+  String get adminMakeAdmin => _s('Make admin', 'நிர்வாகியாக்கு');
+
+  String get adminMakeLearner => _s('Change to learner', 'கற்பவராக மாற்று');
+
+  String get adminDeleteUser => _s('Delete user', 'பயனரை நீக்கு');
+
+  String get adminDeleteUserTitle =>
+      _s('Delete this local account?', 'இந்த உள்ளூர்க் கணக்கை நீக்கவா?');
+
+  String adminDeleteUserBody(String email) => _s(
+    '$email will be removed from this device. This cannot be undone.',
+    '$email இந்தச் சாதனத்திலிருந்து நீக்கப்படும். இதைத் திரும்பப் பெற முடியாது.',
+  );
+
+  String get adminUserUpdated =>
+      _s('Role updated.', 'பங்கு புதுப்பிக்கப்பட்டது.');
+
+  String get adminUserRemoved => _s('User deleted.', 'பயனர் நீக்கப்பட்டார்.');
+
+  String get adminRoleBlocked => _s(
+    'At least one administrator is required.',
+    'குறைந்தது ஒரு நிர்வாகி தேவை.',
+  );
+
+  String get adminCannotDeleteSelf => _s(
+    'You cannot delete the account you are signed in with.',
+    'நீங்கள் உள்நுழைந்துள்ள கணக்கை நீக்க முடியாது.',
+  );
+
+  String get adminNoUsers =>
+      _s('No local accounts yet.', 'உள்ளூர்க் கணக்குகள் இன்னும் இல்லை.');
+
+  String adminJoinedOn(String date) =>
+      _s('Joined $date', '$date அன்று சேர்ந்தார்');
+
+  String get adminJoinedUnknown =>
+      _s('Join date unknown', 'சேர்ந்த தேதி தெரியவில்லை');
+
+  String get adminLessonsTitle => _s('Lessons', 'பாடங்கள்');
+
+  String adminLessonsSummary(int lessons, int modules) => _s(
+    '$lessons lessons across $modules modules',
+    '$modules தொகுதிகளில் $lessons பாடங்கள்',
+  );
+
+  String get adminAddLesson => _s('Add lesson', 'பாடம் சேர்');
+
+  String get adminEditLesson => _s('Edit lesson', 'பாடத்தைத் திருத்து');
+
+  String get adminNewLesson => _s('New lesson', 'புதிய பாடம்');
+
+  String get adminLessonTitle => _s('Lesson title', 'பாடத் தலைப்பு');
+
+  String get adminLessonModule => _s('Module', 'தொகுதி');
+
+  String get adminEnglish => _s('English', 'ஆங்கிலம்');
+
+  String get adminTamil => _s('Tamil', 'தமிழ்');
+
+  String get adminEnglishRequired =>
+      _s('English text is required.', 'ஆங்கில உரை தேவை.');
+
+  String get adminMinutes =>
+      _s('Reading time (minutes)', 'வாசிப்பு நேரம் (நிமிடங்கள்)');
+
+  String get adminMinutesInvalid => _s(
+    'Enter minutes between 1 and 600.',
+    '1 முதல் 600 வரையிலான நிமிடங்களை உள்ளிடவும்.',
+  );
+
+  String get adminSummaryLabel => _s('Short summary', 'சுருக்கம்');
+
+  String get adminSectionsLabel => _s('Lesson sections', 'பாடப் பிரிவுகள்');
+
+  String get adminAddSection => _s('Add section', 'பிரிவைச் சேர்');
+
+  String get adminRemoveSection => _s('Remove section', 'பிரிவை நீக்கு');
+
+  String get adminSectionHeading => _s('Section heading', 'பிரிவுத் தலைப்பு');
+
+  String get adminSectionParagraphs =>
+      _s('Paragraphs (one per line)', 'பத்திகள் (ஒரு வரிக்கு ஒன்று)');
+
+  String get adminParagraphsRequired =>
+      _s('Add at least one paragraph.', 'குறைந்தது ஒரு பத்தி சேர்க்கவும்.');
+
+  String get adminSectionsRequired =>
+      _s('Add at least one section.', 'குறைந்தது ஒரு பிரிவு சேர்க்கவும்.');
+
+  String get adminTakeawaysLabel => _s(
+    'Key takeaways (one per line)',
+    'முக்கிய குறிப்புகள் (ஒரு வரிக்கு ஒன்று)',
+  );
+
+  String get adminExampleLabel =>
+      _s('Example (optional)', 'எடுத்துக்காட்டு (விருப்பம்)');
+
+  String get adminSaveLesson => _s('Save lesson', 'பாடத்தைச் சேமி');
+
+  String get adminSaving => _s('Saving...', 'சேமிக்கிறது...');
+
+  String get adminLessonSaved => _s('Lesson saved.', 'பாடம் சேமிக்கப்பட்டது.');
+
+  String get adminLessonDeleted =>
+      _s('Lesson deleted.', 'பாடம் நீக்கப்பட்டது.');
+
+  String get adminDeleteLesson => _s('Delete lesson', 'பாடத்தை நீக்கு');
+
+  String adminDeleteLessonTitle(String title) =>
+      _s('Delete "$title"?', '"$title" ஐ நீக்கவா?');
+
+  String get adminDeleteLessonBody => _s(
+    'Learners will no longer see this lesson. Bookmarks and offline copies for '
+        'it will be removed.',
+    'இனி கற்பவர்களுக்கு இந்தப் பாடம் தெரியாது. இதற்கான புக்மார்க்குகளும் '
+        'ஆஃப்லைன் நகல்களும் நீக்கப்படும்.',
+  );
+
+  String get adminNoLessons => _s(
+    'No lessons in this module yet.',
+    'இந்தத் தொகுதியில் பாடங்கள் இன்னும் இல்லை.',
+  );
+
+  String get adminQuizzesTitle => _s('Quizzes', 'வினாவிடைகள்');
+
+  String adminQuizzesSummary(int quizzes, int questions) => _s(
+    '$quizzes quizzes · $questions questions',
+    '$quizzes வினாவிடைகள் · $questions வினாக்கள்',
+  );
+
+  String get adminAddQuiz => _s('Add quiz', 'வினாவிடையைச் சேர்');
+
+  String get adminEditQuiz => _s('Edit quiz', 'வினாவிடையைத் திருத்து');
+
+  String get adminNewQuiz => _s('New quiz', 'புதிய வினாவிடை');
+
+  String get adminQuizTitle => _s('Quiz title', 'வினாவிடைத் தலைப்பு');
+
+  String get adminQuizDescription => _s('Description', 'விளக்கம்');
+
+  String get adminSaveQuiz => _s('Save quiz', 'வினாவிடையைச் சேமி');
+
+  String get adminQuizSaved => _s('Quiz saved.', 'வினாவிடை சேமிக்கப்பட்டது.');
+
+  String get adminQuizDeleted => _s('Quiz deleted.', 'வினாவிடை நீக்கப்பட்டது.');
+
+  String get adminDeleteQuiz => _s('Delete quiz', 'வினாவிடையை நீக்கு');
+
+  String adminDeleteQuizTitle(String title) =>
+      _s('Delete "$title"?', '"$title" ஐ நீக்கவா?');
+
+  String get adminDeleteQuizBody => _s(
+    'This removes the quiz and all of its questions from the learner experience.',
+    'இது வினாவிடையையும் அதன் அனைத்து வினாக்களையும் கற்பவர் அனுபவத்திலிருந்து '
+        'நீக்கும்.',
+  );
+
+  String get adminQuestionsTitle => _s('Questions', 'வினாக்கள்');
+
+  String get adminAddQuestion => _s('Add question', 'வினாவைச் சேர்');
+
+  String get adminEditQuestion => _s('Edit question', 'வினாவைத் திருத்து');
+
+  String get adminNewQuestion => _s('New question', 'புதிய வினா');
+
+  String get adminQuestionPrompt => _s('Question', 'வினா');
+
+  String adminOptionLabel(int number) =>
+      _s('Option $number', 'விருப்பம் $number');
+
+  String get adminCorrectOption => _s('Correct answer', 'சரியான விடை');
+
+  String get adminExplanation => _s('Explanation', 'விளக்கம்');
+
+  String get adminOptionsRequired =>
+      _s('Fill in all four options.', 'நான்கு விருப்பங்களையும் நிரப்பவும்.');
+
+  String get adminSaveQuestion => _s('Save question', 'வினாவைச் சேமி');
+
+  String get adminQuestionSaved =>
+      _s('Question saved.', 'வினா சேமிக்கப்பட்டது.');
+
+  String get adminQuestionDeleted =>
+      _s('Question deleted.', 'வினா நீக்கப்பட்டது.');
+
+  String get adminDeleteQuestion => _s('Delete question', 'வினாவை நீக்கு');
+
+  String get adminDeleteQuestionTitle =>
+      _s('Delete this question?', 'இந்த வினாவை நீக்கவா?');
+
+  String get adminDeleteQuestionBody => _s(
+    'Learners will no longer answer this question.',
+    'இனி கற்பவர்கள் இந்த வினாவுக்குப் பதிலளிக்க மாட்டார்கள்.',
+  );
+
+  String get adminNoQuestions => _s(
+    'No questions yet. Add at least one question before learners can take this '
+        'quiz.',
+    'வினாக்கள் இன்னும் இல்லை. கற்பவர்கள் இந்த வினாவிடையை எடுப்பதற்கு முன் '
+        'குறைந்தது ஒரு வினாவைச் சேர்க்கவும்.',
+  );
+
+  String get adminQuizNoQuestionsBadge => _s('No questions', 'வினாக்கள் இல்லை');
+
+  String get adminFeedbackTitle =>
+      _s('Feedback moderation', 'கருத்து மதிப்பாய்வு');
+
+  String adminFeedbackSummary(int total, int pending) => _s(
+    '$total entries · $pending waiting',
+    '$total பதிவுகள் · $pending காத்திருக்கின்றன',
+  );
+
+  String get adminFeedbackEmpty => _s(
+    'No feedback entries match this filter.',
+    'இந்த வடிகட்டலுக்குப் பொருந்தும் கருத்துகள் இல்லை.',
+  );
+
+  String get adminFilterAll => _s('All', 'அனைத்தும்');
+
+  String get adminDeleteFeedback => _s('Delete feedback', 'கருத்தை நீக்கு');
+
+  String get adminDeleteFeedbackTitle =>
+      _s('Delete this feedback?', 'இந்தக் கருத்தை நீக்கவா?');
+
+  String get adminDeleteFeedbackBody => _s(
+    'The entry and any admin note will be removed from this device.',
+    'பதிவும் நிர்வாகக் குறிப்பும் இந்தச் சாதனத்திலிருந்து நீக்கப்படும்.',
+  );
+
+  String get adminFeedbackDeleted =>
+      _s('Feedback deleted.', 'கருத்து நீக்கப்பட்டது.');
+
+  String get adminFeedbackStatusUpdated =>
+      _s('Status updated.', 'நிலை புதுப்பிக்கப்பட்டது.');
+
+  String get adminEditNote => _s('Edit note', 'குறிப்பைத் திருத்து');
+
+  String get adminAddNote => _s('Add note', 'குறிப்பைச் சேர்');
+
+  String get adminClearNote => _s('Clear note', 'குறிப்பை அழி');
+
+  String get adminNoteHint => _s(
+    'Internal note for administrators',
+    'நிர்வாகிகளுக்கான உள்ளகக் குறிப்பு',
+  );
+
+  String get adminSaveNote => _s('Save note', 'குறிப்பைச் சேமி');
+
+  String get adminNoteSaved => _s('Note saved.', 'குறிப்பு சேமிக்கப்பட்டது.');
+
+  String get adminMarkReviewing => _s('Start review', 'மதிப்பாய்வைத் தொடங்கு');
+
+  String get adminMarkResolved => _s('Resolve', 'தீர்க்கப்பட்டதாகக் குறி');
+
+  String get adminReopen => _s('Reopen', 'மீண்டும் திற');
+
+  String get adminAnonymous =>
+      _s('Anonymous learner', 'அடையாளம் தெரியாத கற்பவர்');
+
+  String get quizUnavailableTitle =>
+      _s('Quiz unavailable', 'வினாவிடை கிடைக்கவில்லை');
+
+  String get quizUnavailableBody => _s(
+    'This quiz has no questions yet. Check back soon.',
+    'இந்த வினாவிடையில் இன்னும் வினாக்கள் இல்லை. விரைவில் மீண்டும் பாருங்கள்.',
   );
 
   // Language switcher
