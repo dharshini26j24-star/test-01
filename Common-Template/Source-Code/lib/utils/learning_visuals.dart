@@ -69,3 +69,23 @@ Color copyrightTermColor(int index) {
   const colors = [AppTheme.teal, AppTheme.indigo, AppTheme.amber];
   return colors[index % colors.length];
 }
+
+IconData ccConditionIcon(String code) {
+  switch (code) {
+    case 'BY':
+      return Icons.assignment_ind_rounded;
+    case 'NC':
+      return Icons.storefront_outlined;
+    case 'ND':
+      return Icons.block_rounded;
+    case 'SA':
+      return Icons.sync_alt_rounded;
+    default:
+      return Icons.info_outline_rounded;
+  }
+}
+
+Color ccLicenseColor(int index) {
+  const colors = [AppTheme.teal, AppTheme.indigo, AppTheme.amber];
+  return colors[index % colors.length];
+}

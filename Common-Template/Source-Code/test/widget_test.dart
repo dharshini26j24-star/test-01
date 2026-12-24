@@ -559,6 +559,142 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('creative commons guide compares six licences with examples', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Compare all six CC licences'), findsOneWidget);
+    final openGuide = find.text('Compare licences');
+    await tester.ensureVisible(openGuide);
+    await tester.pumpAndSettle();
+    await tester.tap(openGuide);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Six Creative Commons licences, compared'),
+      findsOneWidget,
+    );
+    expect(find.text('The four building blocks'), findsOneWidget);
+    expect(find.text('Attribution'), findsOneWidget);
+    expect(find.text('NonCommercial'), findsOneWidget);
+    expect(find.text('NoDerivatives'), findsOneWidget);
+    expect(find.text('ShareAlike'), findsWidgets);
+
+    final comparison = find.text('Compare all six at a glance');
+    await tester.ensureVisible(comparison);
+    await tester.pumpAndSettle();
+    expect(find.text('Licence'), findsOneWidget);
+    expect(find.text('Commercial use'), findsOneWidget);
+    expect(find.text('Adaptations'), findsOneWidget);
+    expect(find.text('Credit'), findsWidgets);
+
+    final mostRestrictive = find.text(
+      'Creative Commons Attribution-NonCommercial-NoDerivatives',
+    );
+    await tester.ensureVisible(mostRestrictive);
+    await tester.pumpAndSettle();
+    expect(find.text('The six licences in detail'), findsOneWidget);
+    expect(find.text('Practical example'), findsNWidgets(6));
+    expect(
+      find.textContaining('A poet shares a poem under CC BY-NC-ND'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    final cc0 = find.text('CC0 is not one of the six licences');
+    await tester.ensureVisible(cc0);
+    await tester.pumpAndSettle();
+    expect(find.text('Best for'), findsNWidgets(6));
+    expect(find.text('Remember'), findsNWidgets(6));
+    expect(tester.takeException(), isNull);
+
+    final openModule = find.text('Open Creative Commons module');
+    await tester.ensureVisible(openModule);
+    await tester.pumpAndSettle();
+    await tester.tap(openModule);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lesson 5 of 11'), findsOneWidget);
+    expect(find.text('The CC License Building Blocks'), findsOneWidget);
+  });
+
+  testWidgets('creative commons guide fits a narrow phone in Tamil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({
+      AssessmentService.storageKey: jsonEncode(
+        _attempt(
+          score: 4,
+          incorrectTopics: ['publicDomain'],
+          completedAt: DateTime(2026, 12, 24),
+        ),
+      ),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ஆறு CC உரிமங்களையும் ஒப்பிடுங்கள்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final openGuide = find.text('உரிமங்களை ஒப்பிடு');
+    await tester.ensureVisible(openGuide);
+    await tester.pumpAndSettle();
+    await tester.tap(openGuide);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('ஆறு கிரியேட்டிவ் காமன்ஸ் உரிமங்கள், ஒப்பிட்டுப் பாருங்கள்'),
+      findsOneWidget,
+    );
+    expect(find.text('நான்கு அடிப்படைக் கூறுகள்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final list = find.byType(ListView).first;
+    for (var i = 0; i < 4; i++) {
+      await tester.drag(list, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+    expect(find.text('ஆறு உரிமங்களின் விரிவான விளக்கம்'), findsOneWidget);
+
+    final details = find.text('ஆறு உரிமங்களின் விரிவான விளக்கம்');
+    await tester.ensureVisible(details);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await tester.drag(list, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('lesson reader fits a narrow phone with Tamil content', (
     tester,
   ) async {

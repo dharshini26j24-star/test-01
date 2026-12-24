@@ -797,6 +797,113 @@ class AppStrings {
   String get copyrightBasicsStartLesson =>
       _s('Start lesson 1', 'பாடம் 1-ஐத் தொடங்கு');
 
+  // Creative Commons licence comparison guide
+  String get ccGuideTitle =>
+      _s('Compare all six CC licences', 'ஆறு CC உரிமங்களையும் ஒப்பிடுங்கள்');
+
+  String get ccGuideSubtitle => _s(
+    'See what each licence allows with practical examples.',
+    'ஒவ்வொரு உரிமமும் எதை அனுமதிக்கிறது என்பதை நடைமுறை '
+        'எடுத்துக்காட்டுகளுடன் பாருங்கள்.',
+  );
+
+  String get ccGuideButton => _s('Compare licences', 'உரிமங்களை ஒப்பிடு');
+
+  String get ccGuideScreenTitle =>
+      _s('Creative Commons licences', 'கிரியேட்டிவ் காமன்ஸ் உரிமங்கள்');
+
+  String get ccGuideHeadline => _s(
+    'Six Creative Commons licences, compared',
+    'ஆறு கிரியேட்டிவ் காமன்ஸ் உரிமங்கள், ஒப்பிட்டுப் பாருங்கள்',
+  );
+
+  String get ccGuideIntro => _s(
+    'Every CC licence lets others share a work as long as they give '
+        'credit. The six licences differ on commercial use, adaptations '
+        'and whether adaptations must stay under the same licence. Compare '
+        'all six below, with practical examples.',
+    'ஒவ்வொரு CC உரிமமும் நன்றி கூறும் வரை மற்றவர்கள் படைப்பைப் பகிர '
+        'அனுமதிக்கிறது. வணிகப் பயன்பாடு, மாற்றியமைப்பு மற்றும் '
+        'மாற்றியமைப்புகள் அதே உரிமத்தில் இருக்க வேண்டுமா ஆகியவற்றில் ஆறு '
+        'உரிமங்கள் வேறுபடுகின்றன. கீழே ஆறையும் நடைமுறை '
+        'எடுத்துக்காட்டுகளுடன் ஒப்பிடுங்கள்.',
+  );
+
+  String get ccBuildingBlocksTitle =>
+      _s('The four building blocks', 'நான்கு அடிப்படைக் கூறுகள்');
+
+  String get ccBuildingBlocksSubtitle => _s(
+    'Every licence includes BY. The other three blocks are added to it.',
+    'ஒவ்வொரு உரிமத்திலும் BY உள்ளது. மற்ற மூன்று கூறுகள் அதனுடன் '
+        'சேர்க்கப்படுகின்றன.',
+  );
+
+  String get ccComparisonTitle =>
+      _s('Compare all six at a glance', 'ஆறையும் ஒரே பார்வையில் ஒப்பிடுங்கள்');
+
+  String get ccComparisonSubtitle => _s(
+    'All six require credit (BY). Here is what changes.',
+    'ஆறும் நன்றி (BY) கோருகின்றன. மாறுவது எது என்பதைப் பாருங்கள்.',
+  );
+
+  String get ccColumnLicense => _s('Licence', 'உரிமம்');
+
+  String get ccColumnCommercial => _s('Commercial use', 'வணிகப் பயன்பாடு');
+
+  String get ccColumnAdaptations => _s('Adaptations', 'மாற்றியமைப்பு');
+
+  String get ccColumnShareAlike => _s('ShareAlike', 'அதே உரிமத்தில் பகிர்');
+
+  String get ccColumnCredit => _s('Credit', 'நன்றி');
+
+  String get ccYes => _s('Yes', 'ஆம்');
+
+  String get ccNo => _s('No', 'இல்லை');
+
+  String get ccNoAdaptations => _s('No — ND', 'இல்லை — ND');
+
+  String get ccYesUnderSame =>
+      _s('Yes — under the same licence', 'ஆம் — அதே உரிமத்தில்');
+
+  String get ccRequired => _s('Required', 'தேவை');
+
+  String get ccNotRequired => _s('Not required', 'தேவையில்லை');
+
+  String get ccNotApplicable => _s('Not applicable', 'பொருந்தாது');
+
+  String get ccDetailSectionTitle =>
+      _s('The six licences in detail', 'ஆறு உரிமங்களின் விரிவான விளக்கம்');
+
+  String get ccCanDoTitle => _s('What you can do', 'நீங்கள் என்ன செய்யலாம்');
+
+  String get ccPracticalExample =>
+      _s('Practical example', 'நடைமுறை எடுத்துக்காட்டு');
+
+  String get ccBestFor => _s('Best for', 'இது சிறந்தது');
+
+  String get ccRemember => _s('Remember', 'நினைவில் கொள்ளுங்கள்');
+
+  String get cc0Title => _s(
+    'CC0 is not one of the six licences',
+    'CC0 ஆறு உரிமங்களில் ஒன்று அல்ல',
+  );
+
+  String get cc0Body => _s(
+    'CC0 is a public domain dedication: the creator gives up copyright as '
+        'far as the law allows, so no credit is required. Choose CC0 only '
+        'if you want others to use your work freely; otherwise pick one of '
+        'the six licences above.',
+    'CC0 என்பது பொது உரிமைக்கான அர்ப்பணிப்பு: சட்டம் அனுமதிக்கும் '
+        'அளவுக்கு உருவாக்குநர் பதிப்புரிமையைத் துறக்கிறார்; எனவே நன்றி '
+        'கூற வேண்டிய அவசியமில்லை. மற்றவர்கள் உங்கள் படைப்பை '
+        'சுதந்திரமாகப் பயன்படுத்த வேண்டுமானால் மட்டுமே CC0-வைத் '
+        'தேர்ந்தெடுங்கள்; இல்லையெனில் மேலே உள்ள ஆறு உரிமங்களில் '
+        'ஒன்றைத் தேர்வு செய்யுங்கள்.',
+  );
+
+  String get ccGuideOpenModule =>
+      _s('Open Creative Commons module', 'கிரியேட்டிவ் காமன்ஸ் தொகுதியைத் திற');
+
   // Learning modules and lessons
   String get learningModulesTitle => _s('Learning modules', 'கற்றல் தொகுதிகள்');
 

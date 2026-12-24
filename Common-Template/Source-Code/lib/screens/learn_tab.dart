@@ -7,9 +7,11 @@ import '../models/learning.dart';
 import '../services/assessment_scope.dart';
 import '../services/progress_scope.dart';
 import '../services/progress_service.dart';
+import '../theme/app_theme.dart';
 import '../utils/learning_visuals.dart';
 import 'assessment_screen.dart';
 import 'copyright_basics_screen.dart';
+import 'creative_commons_screen.dart';
 import 'lesson_screen.dart';
 
 class LearnTab extends StatelessWidget {
@@ -34,7 +36,9 @@ class LearnTab extends StatelessWidget {
                 else
                   _PathSummary(result: result),
                 const SizedBox(height: 20),
-                const _BasicsGuideBanner(),
+                const _GuideBanner(kind: _GuideKind.copyrightBasics),
+                const SizedBox(height: 12),
+                const _GuideBanner(kind: _GuideKind.creativeCommons),
                 const SizedBox(height: 24),
                 _ModulesHeader(
                   modules: kLearningModules.length,
@@ -240,8 +244,12 @@ class _PathSummary extends StatelessWidget {
   }
 }
 
-class _BasicsGuideBanner extends StatelessWidget {
-  const _BasicsGuideBanner();
+enum _GuideKind { copyrightBasics, creativeCommons }
+
+class _GuideBanner extends StatelessWidget {
+  const _GuideBanner({required this.kind});
+
+  final _GuideKind kind;
 
   @override
   Widget build(BuildContext context) {
@@ -249,20 +257,50 @@ class _BasicsGuideBanner extends StatelessWidget {
     final scheme = theme.colorScheme;
     final strings = AppStrings.of(context);
 
+    final IconData iconData;
+    final String title;
+    final String subtitle;
+    final String buttonLabel;
+    final IconData buttonIcon;
+    final Color accent;
+    final Color cardColor;
+    final WidgetBuilder pageBuilder;
+
+    switch (kind) {
+      case _GuideKind.copyrightBasics:
+        iconData = Icons.auto_stories_rounded;
+        title = strings.copyrightBasicsGuideTitle;
+        subtitle = strings.copyrightBasicsGuideSubtitle;
+        buttonLabel = strings.copyrightBasicsGuideButton;
+        buttonIcon = Icons.menu_book_rounded;
+        accent = scheme.primary;
+        cardColor = scheme.primaryContainer.withValues(alpha: 0.45);
+        pageBuilder = (_) => const CopyrightBasicsScreen();
+      case _GuideKind.creativeCommons:
+        iconData = Icons.public_rounded;
+        title = strings.ccGuideTitle;
+        subtitle = strings.ccGuideSubtitle;
+        buttonLabel = strings.ccGuideButton;
+        buttonIcon = Icons.compare_arrows_rounded;
+        accent = AppTheme.amber;
+        cardColor = AppTheme.amber.withValues(alpha: 0.12);
+        pageBuilder = (_) => const CreativeCommonsGuideScreen();
+    }
+
     final icon = Container(
       width: 46,
       height: 46,
       decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.14),
+        color: accent.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Icon(Icons.auto_stories_rounded, color: scheme.primary, size: 25),
+      child: Icon(iconData, color: accent, size: 25),
     );
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          strings.copyrightBasicsGuideTitle,
+          title,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
             height: 1.25,
@@ -270,7 +308,7 @@ class _BasicsGuideBanner extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          strings.copyrightBasicsGuideSubtitle,
+          subtitle,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
             height: 1.4,
@@ -279,15 +317,15 @@ class _BasicsGuideBanner extends StatelessWidget {
       ],
     );
     final button = FilledButton.icon(
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const CopyrightBasicsScreen()),
-      ),
-      icon: const Icon(Icons.menu_book_rounded),
-      label: Text(strings.copyrightBasicsGuideButton),
+      onPressed: () =>
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: pageBuilder)),
+      icon: Icon(buttonIcon),
+      label: Text(buttonLabel),
     );
 
     return Card(
-      color: scheme.primaryContainer.withValues(alpha: 0.45),
+      color: cardColor,
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: LayoutBuilder(
