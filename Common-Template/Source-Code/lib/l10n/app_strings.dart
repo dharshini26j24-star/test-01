@@ -904,6 +904,91 @@ class AppStrings {
   String get ccGuideOpenModule =>
       _s('Open Creative Commons module', 'கிரியேட்டிவ் காமன்ஸ் தொகுதியைத் திற');
 
+  // CC0 and public domain guide
+  String get pdGuideTitle =>
+      _s('CC0 and public domain guide', 'CC0 மற்றும் பொது உரிமை வழிகாட்டி');
+
+  String get pdGuideSubtitle => _s(
+    'Detailed sections on dedicating and using free works.',
+    'இலவசப் படைப்புகளை அர்ப்பணிப்பது, பயன்படுத்துவது பற்றிய விரிவான பகுதிகள்.',
+  );
+
+  String get pdGuideButton => _s('Read the guide', 'வழிகாட்டியைப் படியுங்கள்');
+
+  String get pdGuideScreenTitle =>
+      _s('CC0 and public domain', 'CC0 மற்றும் பொது உரிமை');
+
+  String get pdGuideHeadline =>
+      _s('CC0 and public domain, in detail', 'CC0 மற்றும் பொது உரிமை, விரிவாக');
+
+  String get pdGuideIntro => _s(
+    'CC0 and the public domain both let people use a work without asking '
+        'permission, but they are not the same thing. Explore detailed '
+        'sections on what each one means, how to use such works and what to '
+        'watch out for.',
+    'CC0-வும் பொது உரிமையும் மக்கள் அனுமதி கேட்காமல் படைப்பைப் பயன்படுத்த '
+        'உதவுகின்றன; ஆனால் இரண்டும் ஒன்றல்ல. ஒவ்வொன்றின் பொருள், அவற்றை '
+        'எப்படிப் பயன்படுத்துவது மற்றும் கவனிக்க வேண்டியவை பற்றிய விரிவான '
+        'பகுதிகளை அறியுங்கள்.',
+  );
+
+  String get pdCc0SectionTitle => _s('CC0 in detail', 'CC0 விரிவாக');
+
+  String get pdCc0SectionSubtitle => _s(
+    'How creators give up their copyright with a public domain dedication.',
+    'உருவாக்குநர்கள் பொது உரிமை அர்ப்பணிப்பு மூலம் தம் பதிப்புரிமையை எப்படித் '
+        'துறக்கிறார்கள்.',
+  );
+
+  String get pdPublicDomainSectionTitle =>
+      _s('Public domain in detail', 'பொது உரிமை விரிவாக');
+
+  String get pdPublicDomainSectionSubtitle => _s(
+    'What it means for a work to be free of copyright, and how to use it '
+        'responsibly.',
+    'ஒரு படைப்பு பதிப்புரிமையற்றதாக இருப்பதன் பொருள் மற்றும் அதைப் பொறுப்புடன் '
+        'எப்படிப் பயன்படுத்துவது.',
+  );
+
+  String get pdCompareTitle => _s(
+    'CC0 vs public domain at a glance',
+    'CC0 vs பொது உரிமை — ஒரே பார்வையில்',
+  );
+
+  String get pdCompareSubtitle => _s(
+    'Both are free to use, but for different reasons.',
+    'இரண்டையும் இலவசமாகப் பயன்படுத்தலாம்; ஆனால் காரணங்கள் வேறு.',
+  );
+
+  String get pdColumnAspect => _s('Aspect', 'அம்சம்');
+
+  String get pdColumnCc0 => _s('CC0', 'CC0');
+
+  String get pdColumnPublicDomain => _s('Public domain', 'பொது உரிமை');
+
+  String get pdKeyPoints => _s('Key points', 'முக்கிய குறிப்புகள்');
+
+  String get pdExample => _s('Example', 'எடுத்துக்காட்டு');
+
+  String pdSectionCount(int count) =>
+      _s(count == 1 ? '1 section' : '$count sections', '$count பகுதிகள்');
+
+  String get pdGoDeeperTitle => _s('Go deeper', 'மேலும் ஆழமாக');
+
+  String get pdGoDeeperSubtitle => _s(
+    'Study these topics in full lessons with examples and takeaways.',
+    'இந்தத் தலைப்புகளை எடுத்துக்காட்டுகளும் முக்கியக் குறிப்புகளும் கொண்ட '
+        'முழுப் பாடங்களில் படியுங்கள்.',
+  );
+
+  String get pdOpenPublicDomainModule =>
+      _s('Open Public Domain module', 'பொது உரிமைத் தொகுதியைத் திற');
+
+  String get pdOpenSharingModule => _s(
+    'Open Sharing Your Work module',
+    'உங்கள் படைப்பைப் பகிர்வது தொகுதியைத் திற',
+  );
+
   // Learning modules and lessons
   String get learningModulesTitle => _s('Learning modules', 'கற்றல் தொகுதிகள்');
 

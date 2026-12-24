@@ -89,3 +89,31 @@ Color ccLicenseColor(int index) {
   const colors = [AppTheme.teal, AppTheme.indigo, AppTheme.amber];
   return colors[index % colors.length];
 }
+
+IconData pdSectionIcon(String id) {
+  switch (id) {
+    case 'what-is-cc0':
+      return Icons.public_off_rounded;
+    case 'using-cc0-works':
+      return Icons.download_done_rounded;
+    case 'applying-cc0':
+      return Icons.edit_note_rounded;
+    case 'cc0-limits':
+      return Icons.gpp_maybe_outlined;
+    case 'public-domain-meaning':
+      return Icons.lock_open_rounded;
+    case 'entering-public-domain':
+      return Icons.hourglass_bottom_rounded;
+    case 'checking-public-domain':
+      return Icons.fact_check_outlined;
+    case 'using-public-domain':
+      return Icons.volunteer_activism_rounded;
+    default:
+      return Icons.info_outline_rounded;
+  }
+}
+
+Color pdSectionColor(int index) {
+  const colors = [AppTheme.teal, AppTheme.amber, AppTheme.indigo];
+  return colors[index % colors.length];
+}

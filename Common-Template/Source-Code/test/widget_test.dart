@@ -695,6 +695,148 @@ void main() {
     }
   });
 
+  testWidgets('cc0 and public domain guide shows sections and comparisons', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('CC0 and public domain guide'), findsOneWidget);
+    final openGuide = find.text('Read the guide');
+    await tester.ensureVisible(openGuide);
+    await tester.pumpAndSettle();
+    await tester.tap(openGuide);
+    await tester.pumpAndSettle();
+
+    expect(find.text('CC0 and public domain, in detail'), findsOneWidget);
+    expect(find.text('CC0 in detail'), findsOneWidget);
+    expect(find.text('Public domain in detail'), findsOneWidget);
+    expect(find.text('4 sections'), findsNWidgets(2));
+    expect(find.text('What CC0 is'), findsOneWidget);
+    expect(
+      find.text('Checking if a work is in the public domain'),
+      findsOneWidget,
+    );
+    expect(find.text('Key points'), findsNWidgets(8));
+    expect(find.text('Example'), findsNWidgets(8));
+    expect(
+      find.textContaining('A photographer uploads a high-resolution photo'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    final compare = find.text('CC0 vs public domain at a glance');
+    await tester.ensureVisible(compare);
+    await tester.pumpAndSettle();
+    expect(find.text('Aspect'), findsOneWidget);
+    expect(
+      find.text('Both are free to use, but for different reasons.'),
+      findsOneWidget,
+    );
+    expect(find.text('What it is'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'A voluntary legal dedication that removes copyright.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    final pdModule = find.text('Open Public Domain module');
+    await tester.ensureVisible(pdModule);
+    await tester.pumpAndSettle();
+    expect(find.text('Open Sharing Your Work module'), findsOneWidget);
+    await tester.tap(pdModule);
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson 9 of 11'), findsOneWidget);
+    expect(find.text('How Works Enter the Public Domain'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final sharing = find.text('Open Sharing Your Work module');
+    await tester.ensureVisible(sharing);
+    await tester.pumpAndSettle();
+    await tester.tap(sharing);
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson 11 of 11'), findsOneWidget);
+    expect(
+      find.text('Sharing Your Own Work with Open Licences'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('cc0 and public domain guide fits a narrow phone in Tamil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({
+      AssessmentService.storageKey: jsonEncode(
+        _attempt(
+          score: 4,
+          incorrectTopics: ['publicDomain'],
+          completedAt: DateTime(2026, 12, 24),
+        ),
+      ),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('CC0 மற்றும் பொது உரிமை வழிகாட்டி'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final openGuide = find.text('வழிகாட்டியைப் படியுங்கள்');
+    await tester.ensureVisible(openGuide);
+    await tester.pumpAndSettle();
+    await tester.tap(openGuide);
+    await tester.pumpAndSettle();
+
+    expect(find.text('CC0 மற்றும் பொது உரிமை, விரிவாக'), findsOneWidget);
+    expect(find.text('CC0 விரிவாக'), findsOneWidget);
+    expect(find.text('4 பகுதிகள்'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+
+    final compare = find.text('CC0 vs பொது உரிமை — ஒரே பார்வையில்');
+    await tester.ensureVisible(compare);
+    await tester.pumpAndSettle();
+    expect(find.text('இது என்ன'), findsOneWidget);
+    expect(find.text('வணிகப் பயன்பாடும் மாற்றியமைப்பும்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final openPd = find.text('பொது உரிமைத் தொகுதியைத் திற');
+    await tester.ensureVisible(openPd);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(openPd);
+    await tester.pumpAndSettle();
+    expect(find.text('பாடம் 9 / 11'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('lesson reader fits a narrow phone with Tamil content', (
     tester,
   ) async {
