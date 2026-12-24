@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_strings.dart';
 import '../widgets/brand_mark.dart';
@@ -7,6 +7,7 @@ import 'account_tab.dart';
 import 'dashboard_tab.dart';
 import 'learn_tab.dart';
 import 'learning_assistant_screen.dart';
+import 'licenses_tab.dart';
 import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -54,11 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: switch (_index) {
         0 => DashboardTab(onOpenLearn: _openLearn),
         1 => const LearnTab(),
-        2 => _SectionPlaceholder(
-          icon: Icons.balance_rounded,
-          title: strings.licensesTitle,
-          message: strings.licensesMessage,
-        ),
+        2 => const LicensesTab(),
         _ => const AccountTab(),
       },
       bottomNavigationBar: NavigationBar(
@@ -91,46 +88,3 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _SectionPlaceholder extends StatelessWidget {
-  const _SectionPlaceholder({
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

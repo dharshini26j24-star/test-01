@@ -13,10 +13,17 @@ enum _CompareTone { positive, negative, neutral }
 
 /// Comparison guide for all six main Creative Commons licences.
 class CreativeCommonsGuideScreen extends StatefulWidget {
-  const CreativeCommonsGuideScreen({super.key, this.focusLicenseId});
+  const CreativeCommonsGuideScreen({
+    super.key,
+    this.focusLicenseId,
+    this.embedded = false,
+  });
 
   /// When set, the screen scrolls to this licence and highlights it.
   final String? focusLicenseId;
+
+  /// When true, renders as tab content without its own Scaffold/AppBar.
+  final bool embedded;
 
   @override
   State<CreativeCommonsGuideScreen> createState() =>
@@ -66,24 +73,16 @@ class _CreativeCommonsGuideScreenState
     final scheme = theme.colorScheme;
     final strings = AppStrings.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          strings.ccGuideScreenTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 36),
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 940),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+    final content = SafeArea(
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(24, widget.embedded ? 24 : 12, 24, 36),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 940),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                     Container(
                       padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(
@@ -202,9 +201,20 @@ class _CreativeCommonsGuideScreenState
                 ),
               ),
             ),
-          ],
+        ],
+      ),
+    );
+
+    if (widget.embedded) return content;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          strings.ccGuideScreenTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
+      body: content,
     );
   }
 }
