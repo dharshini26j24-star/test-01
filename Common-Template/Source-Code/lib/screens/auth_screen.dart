@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_strings.dart';
@@ -9,6 +8,7 @@ import '../widgets/brand_mark.dart';
 import '../widgets/error_banner.dart';
 import '../widgets/language_menu_button.dart';
 import '../widgets/password_checklist.dart';
+import '../widgets/recovery_code_dialog.dart';
 import 'reset_password_screen.dart';
 
 enum _AuthMode { login, register }
@@ -88,7 +88,7 @@ class _AuthScreenState extends State<AuthScreen> {
     }
 
     if (result.recoveryCode != null) {
-      await _showRecoveryCodeDialog(context, result.recoveryCode!);
+      await showRecoveryCodeDialog(context, result.recoveryCode!);
       if (!mounted) return;
     }
     Navigator.of(context).pop();
@@ -189,8 +189,9 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           validator: (value) {
                             if (_isRegister) {
-                              final error =
-                                  AuthService.validateEmail(value ?? '');
+                              final error = AuthService.validateEmail(
+                                value ?? '',
+                              );
                               return error == null
                                   ? null
                                   : strings.authError(error);
@@ -212,8 +213,9 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ? AutofillHints.newPassword
                                 : AutofillHints.password,
                           ],
-                          onFieldSubmitted:
-                              _isRegister ? null : (_) => _submit(),
+                          onFieldSubmitted: _isRegister
+                              ? null
+                              : (_) => _submit(),
                           decoration: InputDecoration(
                             labelText: strings.passwordLabel,
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
@@ -260,8 +262,9 @@ class _AuthScreenState extends State<AuthScreen> {
                             onFieldSubmitted: (_) => _submit(),
                             decoration: InputDecoration(
                               labelText: strings.confirmPasswordLabel,
-                              prefixIcon:
-                                  const Icon(Icons.lock_outline_rounded),
+                              prefixIcon: const Icon(
+                                Icons.lock_outline_rounded,
+                              ),
                               border: const OutlineInputBorder(),
                               suffixIcon: IconButton(
                                 tooltip: _obscureConfirm
@@ -327,10 +330,10 @@ class _AuthScreenState extends State<AuthScreen> {
                               onPressed: _busy
                                   ? null
                                   : () => _switchMode(
-                                        _isRegister
-                                            ? _AuthMode.login
-                                            : _AuthMode.register,
-                                      ),
+                                      _isRegister
+                                          ? _AuthMode.login
+                                          : _AuthMode.register,
+                                    ),
                               child: Text(
                                 _isRegister
                                     ? strings.signIn
@@ -350,65 +353,4 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
     );
   }
-}
-
-Future<void> _showRecoveryCodeDialog(BuildContext context, String code) {
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) {
-      final theme = Theme.of(dialogContext);
-      final scheme = theme.colorScheme;
-      final strings = AppStrings.of(dialogContext);
-      return AlertDialog(
-        icon: const Icon(Icons.key_rounded),
-        title: Text(strings.recoveryTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(strings.recoveryMessage),
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: SelectableText(
-                code,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: code));
-                  if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      SnackBar(content: Text(strings.recoveryCopied)),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.copy_rounded, size: 18),
-                label: Text(strings.copy),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(strings.recoverySaved),
-          ),
-        ],
-      );
-    },
-  );
 }

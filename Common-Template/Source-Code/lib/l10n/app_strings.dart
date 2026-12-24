@@ -442,6 +442,18 @@ class AppStrings {
         'மீட்டெடுப்புக் குறியீட்டையோ யாருடனும் பகிர வேண்டாம்.',
   );
 
+  String get accountCloudSecurityNote => _s(
+    'Your account is protected by the LICENSIA server with bcrypt password '
+        'hashing, short-lived JWT sessions and rotating refresh tokens. An '
+        'offline copy of your data stays on this device. Never share your '
+        'password or recovery code.',
+    'உங்கள் கணக்கு LICENSIA சேவையகத்தால் bcrypt கடவுச்சொல் ஹாஷிங், '
+        'குறுகிய கால JWT அமர்வுகள் மற்றும் சுழற்சி புதுப்பிப்பு டோக்கன்களால் '
+        'பாதுகாக்கப்படுகிறது. உங்கள் தரவின் ஆஃப்லைன் நகல் இந்தச் சாதனத்தில் '
+        'இருக்கும். உங்கள் கடவுச்சொல்லையோ மீட்டெடுப்புக் குறியீட்டையோ '
+        'யாருடனும் பகிர வேண்டாம்.',
+  );
+
   // Auth screens
   String get authCreateTitle =>
       _s('Create your account', 'உங்கள் கணக்கை உருவாக்குங்கள்');
@@ -649,6 +661,18 @@ class AppStrings {
         return _s(
           'Invalid email or recovery code.',
           'தவறான மின்னஞ்சல் அல்லது மீட்டெடுப்புக் குறியீடு.',
+        );
+      case AuthError.rateLimited:
+        return _s(
+          'Too many attempts. Please wait and try again.',
+          'அதிக முயற்சிகள். சிறிது காத்திருந்து மீண்டும் முயற்சிக்கவும்.',
+        );
+      case AuthError.serverUnavailable:
+        return _s(
+          'Could not reach the LICENSIA server. Check your connection and try '
+              'again.',
+          'LICENSIA சேவையகத்தை அணுக முடியவில்லை. இணைப்பைச் சரிபார்த்து '
+              'மீண்டும் முயற்சிக்கவும்.',
         );
     }
   }
@@ -1999,6 +2023,16 @@ class AppStrings {
   String get adminResetDone => _s(
     'Bundled content restored.',
     'இணைக்கப்பட்ட உள்ளடக்கம் மீட்டமைக்கப்பட்டது.',
+  );
+
+  String get adminRefresh => _s('Sync with server', 'சேவையகத்துடன் ஒத்திசை');
+
+  String get adminRefreshDone =>
+      _s('Synced with the server.', 'சேவையகத்துடன் ஒத்திசைக்கப்பட்டது.');
+
+  String get adminRefreshFailed => _s(
+    'Could not reach the server. Showing saved data on this device.',
+    'சேவையகத்தை அணுக முடியவில்லை. இந்தச் சாதனத்தில் சேமித்த தரவு காட்டப்படுகிறது.',
   );
 
   String get cancelAction => _s('Cancel', 'ரத்து');

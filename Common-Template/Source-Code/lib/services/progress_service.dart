@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -6,27 +7,33 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/learning_content.dart';
 import '../models/assessment.dart';
 import '../models/learning.dart';
+import 'api_client.dart';
 
 /// Tracks reviewed topics, completed lessons and daily learning activity for
 /// the dashboard.
 ///
 /// Dates are stored as local calendar days (`yyyy-MM-dd`) so streaks are based
-/// on the user's day, not UTC midnight.
+/// on the user's day, not UTC midnight. In cloud mode changes are cached
+/// locally and synchronised with `PUT /progress` for the signed-in account.
 class ProgressService extends ChangeNotifier {
-  ProgressService([this._prefs, DateTime Function()? clock])
+  ProgressService([this._prefs, DateTime Function()? clock, this._api])
     : _clock = clock ?? DateTime.now {
     _load();
   }
 
   static const String storageKey = 'licensia.progress';
+  static const String pendingPushKey = 'licensia.progress.dirty';
   static const int _maxActiveDates = 730;
 
   final SharedPreferences? _prefs;
   final DateTime Function() _clock;
+  final ApiClient? _api;
   final Set<AssessmentTopic> _completedTopics = <AssessmentTopic>{};
   final Set<String> _completedLessons = <String>{};
   final Map<String, DateTime> _lessonCompletedAt = <String, DateTime>{};
   final Set<String> _activeDates = <String>{};
+  bool _dirty = false;
+  Future<void>? _flushFuture;
 
   Set<AssessmentTopic> get completedTopics =>
       Set<AssessmentTopic>.unmodifiable(_completedTopics);
@@ -48,8 +55,11 @@ class ProgressService extends ChangeNotifier {
   bool isLessonCompleted(String lessonId) =>
       _completedLessons.contains(lessonId);
 
-  /// When a lesson was marked complete on this device, if recorded.
+  /// When a lesson was marked complete, if recorded.
   DateTime? lessonCompletedAt(String lessonId) => _lessonCompletedAt[lessonId];
+
+  /// True when local changes have not yet been accepted by the backend.
+  bool get hasPendingCloudChanges => _dirty;
 
   /// Most recently completed lessons first, limited to [limit] entries.
   List<String> recentlyCompletedLessons({int limit = 5}) {
@@ -103,6 +113,7 @@ class ProgressService extends ChangeNotifier {
     }
     notifyListeners();
     await _save();
+    await _markDirtyAndPush();
   }
 
   bool get activeToday => _activeDates.contains(_dateKey(_today()));
@@ -125,7 +136,7 @@ class ProgressService extends ChangeNotifier {
     return streak;
   }
 
-  /// Longest run of consecutive active days ever recorded on this device.
+  /// Longest run of consecutive active days ever recorded.
   int get longestStreak {
     if (_activeDates.isEmpty) return 0;
     final dates = _activeDates.map(_parseDateKey).whereType<DateTime>().toList()
@@ -157,6 +168,7 @@ class ProgressService extends ChangeNotifier {
     }
     notifyListeners();
     await _save();
+    await _markDirtyAndPush();
   }
 
   Future<void> recordActivity() async {
@@ -165,36 +177,157 @@ class ProgressService extends ChangeNotifier {
     _trimActiveDates();
     notifyListeners();
     await _save();
+    await _markDirtyAndPush();
   }
 
+  /// Clears cached progress on this device without touching the server.
   Future<void> reset() async {
     _completedTopics.clear();
     _completedLessons.clear();
     _lessonCompletedAt.clear();
     _activeDates.clear();
+    _dirty = false;
     notifyListeners();
     await _prefs?.remove(storageKey);
+    await _prefs?.setBool(pendingPushKey, false);
+  }
+
+  /// Pushes pending local changes to `PUT /progress` when signed in.
+  Future<void> flushPendingChanges() async {
+    final api = _api;
+    if (api == null || !_dirty || !api.hasSession) return;
+    final existing = _flushFuture;
+    if (existing != null) return existing;
+    final future = _doFlush(api).whenComplete(() => _flushFuture = null);
+    _flushFuture = future;
+    return future;
+  }
+
+  Future<void> _doFlush(ApiClient api) async {
+    while (_dirty && api.hasSession) {
+      final body = _toJson();
+      final sent = jsonEncode(body);
+      try {
+        await api.put('/progress', body: body);
+      } on ApiException {
+        return;
+      }
+      if (jsonEncode(_toJson()) == sent) {
+        _dirty = false;
+        await _prefs?.setBool(pendingPushKey, false);
+      }
+    }
+  }
+
+  /// Synchronises with the backend for the signed-in user. Returns `true` when
+  /// the local cache matches the server; network failures leave local data
+  /// untouched and return `false`.
+  Future<bool> syncFromCloud() async {
+    final api = _api;
+    if (api == null || !api.hasSession) return false;
+    if (_dirty) {
+      await flushPendingChanges();
+      if (_dirty) return false;
+    }
+    final dynamic data;
+    try {
+      data = await api.get('/progress');
+    } on ApiException {
+      return false;
+    }
+    if (data is! Map) return false;
+    // The session may have ended while the request was in flight.
+    if (!api.hasSession) return false;
+    _applyRemote(data);
+    _dirty = false;
+    await _prefs?.setBool(pendingPushKey, false);
+    notifyListeners();
+    await _save();
+    return true;
+  }
+
+  void _applyRemote(Map<dynamic, dynamic> data) {
+    _completedTopics.clear();
+    _completedLessons.clear();
+    _lessonCompletedAt.clear();
+    _activeDates.clear();
+
+    final topics = data['completedTopics'];
+    if (topics is List) {
+      for (final name in topics) {
+        for (final topic in AssessmentTopic.values) {
+          if (topic.name == name) _completedTopics.add(topic);
+        }
+      }
+    }
+
+    final lessons = data['completedLessons'];
+    if (lessons is List) {
+      for (final id in lessons) {
+        if (id is String && moduleForLesson(id) != null) {
+          _completedLessons.add(id);
+        }
+      }
+    }
+
+    final lessonDates = data['completedLessonDates'];
+    if (lessonDates is Map) {
+      for (final entry in lessonDates.entries) {
+        final id = entry.key;
+        final value = entry.value;
+        if (id is String && value is String && _completedLessons.contains(id)) {
+          final parsed = DateTime.tryParse(value);
+          if (parsed != null) _lessonCompletedAt[id] = parsed;
+        }
+      }
+    }
+
+    final dates = data['activeDates'];
+    if (dates is List) {
+      for (final date in dates) {
+        if (date is String && _parseDateKey(date) != null) {
+          _activeDates.add(date);
+        }
+      }
+    }
+    _trimActiveDates();
+  }
+
+  Future<void> _markDirtyAndPush() async {
+    final api = _api;
+    if (api == null) return;
+    // Remember edits even while signed out or offline so the next cloud sync
+    // pushes them before pulling remote data.
+    _dirty = true;
+    await _prefs?.setBool(pendingPushKey, true);
+    if (api.hasSession) unawaited(flushPendingChanges());
+  }
+
+  Map<String, dynamic> _toJson() {
+    final topics = [
+      for (final topic in AssessmentTopic.values)
+        if (_completedTopics.contains(topic)) topic.name,
+    ];
+    final lessons = _completedLessons.toList()..sort();
+    final dateKeys = _lessonCompletedAt.keys.toList()..sort();
+    final dates = _activeDates.toList()..sort();
+    return {
+      'completedTopics': topics,
+      'completedLessons': lessons,
+      'completedLessonDates': {
+        for (final key in dateKeys)
+          key: _lessonCompletedAt[key]!.toIso8601String(),
+      },
+      'activeDates': dates,
+    };
   }
 
   Future<void> _save() async {
-    final dates = _activeDates.toList()..sort();
-    await _prefs?.setString(
-      storageKey,
-      jsonEncode({
-        'completedTopics': _completedTopics
-            .map((topic) => topic.name)
-            .toList(growable: false),
-        'completedLessons': _completedLessons.toList(growable: false)..sort(),
-        'completedLessonDates': {
-          for (final entry in _lessonCompletedAt.entries)
-            entry.key: entry.value.toIso8601String(),
-        },
-        'activeDates': dates,
-      }),
-    );
+    await _prefs?.setString(storageKey, jsonEncode(_toJson()));
   }
 
   void _load() {
+    _dirty = _prefs?.getBool(pendingPushKey) ?? false;
     final raw = _prefs?.getString(storageKey);
     if (raw == null || raw.isEmpty) return;
     try {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_strings.dart';
@@ -9,9 +11,58 @@ import '../services/feedback_scope.dart';
 import 'admin_lessons_pane.dart';
 import 'admin_quizzes_pane.dart';
 
-/// Local administrator console for users, lessons, quizzes and feedback.
-class AdminPanelScreen extends StatelessWidget {
+/// Administrator console for users, lessons, quizzes and feedback.
+///
+/// In cloud mode it refreshes accounts, published content and feedback from
+/// the REST API when opened and whenever the refresh action is pressed.
+class AdminPanelScreen extends StatefulWidget {
   const AdminPanelScreen({super.key});
+
+  @override
+  State<AdminPanelScreen> createState() => _AdminPanelScreenState();
+}
+
+class _AdminPanelScreenState extends State<AdminPanelScreen> {
+  bool _refreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final auth = AuthScope.of(context);
+      if (auth.api == null || !auth.isAdmin) return;
+      unawaited(_refresh(showResult: false));
+    });
+  }
+
+  Future<void> _refresh({required bool showResult}) async {
+    if (_refreshing) return;
+    final auth = AuthScope.of(context);
+    final content = ContentScope.of(context);
+    final feedback = FeedbackScope.of(context);
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _refreshing = true);
+    var ok = true;
+    try {
+      final contentOk = await content.syncFromCloud();
+      final feedbackOk = await feedback.syncFromCloud();
+      final usersOk = await auth.refreshUsers();
+      ok = contentOk && feedbackOk && usersOk;
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+    if (showResult && mounted) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            ok ? strings.adminRefreshDone : strings.adminRefreshFailed,
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +71,7 @@ class AdminPanelScreen extends StatelessWidget {
     final strings = AppStrings.of(context);
     final auth = AuthScope.of(context);
     ContentScope.of(context);
+    FeedbackScope.of(context);
 
     if (!auth.isAdmin) {
       return Scaffold(
@@ -75,6 +127,23 @@ class AdminPanelScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(strings.adminTitle),
+          actions: [
+            if (auth.api != null)
+              IconButton(
+                key: const ValueKey('admin-refresh-button'),
+                tooltip: strings.adminRefresh,
+                onPressed: _refreshing
+                    ? null
+                    : () => _refresh(showResult: true),
+                icon: _refreshing
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.sync_rounded),
+              ),
+          ],
           bottom: _AdminTabBar(
             strings: strings,
             scrollable: MediaQuery.sizeOf(context).width >= 640,

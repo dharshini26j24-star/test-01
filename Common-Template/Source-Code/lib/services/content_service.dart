@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -7,27 +8,34 @@ import '../data/learning_content.dart' as learning;
 import '../data/quiz_content.dart' as quiz_data;
 import '../models/learning.dart';
 import '../models/quiz.dart';
+import 'api_client.dart';
 
-/// Offline content repository for lessons, modules, quizzes and questions.
+/// Content repository for lessons, modules, quizzes and questions.
 ///
 /// Bundled content is used by default. When an administrator edits, adds or
 /// removes content, the full customized curriculum is stored locally and the
-/// active lists used by learner screens are synced immediately.
+/// active lists used by learner screens are synced immediately. In cloud mode
+/// the same snapshot is also published through `PUT /content`; edits made
+/// offline are queued and pushed the next time an administrator is signed in.
 class ContentService extends ChangeNotifier {
-  ContentService([this._prefs, DateTime Function()? clock])
+  ContentService([this._prefs, DateTime Function()? clock, this._api])
     : _clock = clock ?? DateTime.now {
     _load();
   }
 
   static const String storageKey = 'licensia.content';
+  static const String pendingPushKey = 'licensia.content.pendingPush';
 
   final SharedPreferences? _prefs;
   final DateTime Function() _clock;
+  final ApiClient? _api;
   List<LearningModule> _modules = List<LearningModule>.of(
     learning.kBundledLearningModules,
   );
   List<Quiz> _quizzes = List<Quiz>.of(quiz_data.kBundledQuizzes);
   bool _customized = false;
+  bool _pendingPush = false;
+  Future<void>? _flushFuture;
 
   List<LearningModule> get modules =>
       List<LearningModule>.unmodifiable(_modules);
@@ -35,6 +43,9 @@ class ContentService extends ChangeNotifier {
   List<Quiz> get quizzes => List<Quiz>.unmodifiable(_quizzes);
 
   bool get isCustomized => _customized;
+
+  /// True when local edits still need to be published to the backend.
+  bool get hasPendingCloudPush => _pendingPush;
 
   int get lessonCount => learning.kAllLessons.length;
 
@@ -194,14 +205,88 @@ class ContentService extends ChangeNotifier {
     return true;
   }
 
-  /// Restores the bundled content and forgets local overrides.
+  /// Restores the bundled content and forgets local overrides. In cloud mode
+  /// the bundled snapshot is queued for publishing so other clients reset too.
   Future<void> resetToDefaults() async {
-    _modules = List<LearningModule>.of(learning.kBundledLearningModules);
-    _quizzes = List<Quiz>.of(quiz_data.kBundledQuizzes);
-    _customized = false;
+    _applyBundled();
     _syncActiveContent();
     notifyListeners();
     await _prefs?.remove(storageKey);
+    if (_api != null) {
+      _pendingPush = true;
+      await _prefs?.setBool(pendingPushKey, true);
+      unawaited(flushPendingChanges());
+    }
+  }
+
+  /// Publishes queued local edits to the backend. Safe to call at any time:
+  /// it is a no-op when there is no API client, no pending edit or no session.
+  Future<void> flushPendingChanges() async {
+    final api = _api;
+    if (api == null || !_pendingPush || !api.hasSession) return;
+    final existing = _flushFuture;
+    if (existing != null) return existing;
+    final future = _doFlush(api).whenComplete(() => _flushFuture = null);
+    _flushFuture = future;
+    return future;
+  }
+
+  Future<void> _doFlush(ApiClient api) async {
+    while (_pendingPush && api.hasSession) {
+      final body = _snapshotMap();
+      final sent = jsonEncode(body);
+      try {
+        await api.put('/content', body: body);
+      } on ApiException {
+        // Keep the pending flag so the next sync retries.
+        return;
+      }
+      if (jsonEncode(_snapshotMap()) == sent) {
+        _pendingPush = false;
+        await _prefs?.setBool(pendingPushKey, false);
+      }
+    }
+  }
+
+  /// Pulls published content from the backend, or pushes queued local edits
+  /// first. Returns `true` when local content is in sync with the server; any
+  /// network failure leaves the local curriculum untouched and returns `false`.
+  Future<bool> syncFromCloud() async {
+    final api = _api;
+    if (api == null) return false;
+    if (_pendingPush) {
+      if (!api.hasSession) return false;
+      await flushPendingChanges();
+      if (_pendingPush) return false;
+    }
+
+    final dynamic data;
+    try {
+      data = await api.get('/content', authenticated: false);
+    } on ApiException {
+      return false;
+    }
+    if (data is! Map) return false;
+
+    if (data['customized'] != true) {
+      if (_customized) {
+        _applyBundled();
+        _syncActiveContent();
+        notifyListeners();
+        await _prefs?.remove(storageKey);
+      }
+      return true;
+    }
+
+    final parsed = _parseContent(data);
+    if (parsed == null) return false;
+    _modules = parsed.modules;
+    _quizzes = parsed.quizzes;
+    _customized = true;
+    _syncActiveContent();
+    notifyListeners();
+    await _save();
+    return true;
   }
 
   bool _isValidLesson(Lesson lesson) => lesson.id.trim().isNotEmpty;
@@ -231,6 +316,11 @@ class ContentService extends ChangeNotifier {
     _syncActiveContent();
     notifyListeners();
     await _save();
+    if (_api != null) {
+      _pendingPush = true;
+      await _prefs?.setBool(pendingPushKey, true);
+      unawaited(flushPendingChanges());
+    }
   }
 
   void _syncActiveContent() {
@@ -238,50 +328,65 @@ class ContentService extends ChangeNotifier {
     quiz_data.syncQuizContent(_quizzes);
   }
 
+  Map<String, dynamic> _snapshotMap() => {
+    'modules': _modules.map((module) => module.toJson()).toList(),
+    'quizzes': _quizzes.map((quiz) => quiz.toJson()).toList(),
+  };
+
   Future<void> _save() async {
-    await _prefs?.setString(
-      storageKey,
-      jsonEncode({
-        'modules': _modules.map((module) => module.toJson()).toList(),
-        'quizzes': _quizzes.map((quiz) => quiz.toJson()).toList(),
-      }),
+    await _prefs?.setString(storageKey, jsonEncode(_snapshotMap()));
+  }
+
+  void _applyBundled() {
+    _modules = List<LearningModule>.of(learning.kBundledLearningModules);
+    _quizzes = List<Quiz>.of(quiz_data.kBundledQuizzes);
+    _customized = false;
+  }
+
+  ({List<LearningModule> modules, List<Quiz> quizzes})? _parseContent(
+    Object? data,
+  ) {
+    if (data is! Map) return null;
+    final rawModules = data['modules'];
+    final rawQuizzes = data['quizzes'];
+    if (rawModules is! List || rawQuizzes is! List) return null;
+
+    final parsedModules = <LearningModule>[];
+    for (final item in rawModules) {
+      final module = LearningModule.fromJson(item);
+      if (module != null) parsedModules.add(module);
+    }
+    if (parsedModules.length != learning.kBundledLearningModules.length ||
+        !LearningModuleId.values.every(
+          (id) => parsedModules.any((module) => module.id == id),
+        )) {
+      return null;
+    }
+
+    final parsedQuizzes = <Quiz>[];
+    for (final item in rawQuizzes) {
+      final quiz = Quiz.fromJson(item);
+      if (quiz != null) parsedQuizzes.add(quiz);
+    }
+    return (
+      modules: List<LearningModule>.unmodifiable(parsedModules),
+      quizzes: List<Quiz>.unmodifiable(parsedQuizzes),
     );
   }
 
   void _load() {
     // Always start from bundled content so switching between tests or
     // resetting local data is deterministic.
-    _modules = List<LearningModule>.of(learning.kBundledLearningModules);
-    _quizzes = List<Quiz>.of(quiz_data.kBundledQuizzes);
-    _customized = false;
+    _applyBundled();
+    _pendingPush = _prefs?.getBool(pendingPushKey) ?? false;
     final raw = _prefs?.getString(storageKey);
     if (raw != null && raw.isNotEmpty) {
       try {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map<String, dynamic>) {
-          final rawModules = decoded['modules'];
-          final rawQuizzes = decoded['quizzes'];
-          if (rawModules is List && rawQuizzes is List) {
-            final parsedModules = <LearningModule>[];
-            for (final item in rawModules) {
-              final module = LearningModule.fromJson(item);
-              if (module != null) parsedModules.add(module);
-            }
-            final parsedQuizzes = <Quiz>[];
-            for (final item in rawQuizzes) {
-              final quiz = Quiz.fromJson(item);
-              if (quiz != null) parsedQuizzes.add(quiz);
-            }
-            if (parsedModules.length ==
-                    learning.kBundledLearningModules.length &&
-                LearningModuleId.values.every(
-                  (id) => parsedModules.any((module) => module.id == id),
-                )) {
-              _modules = parsedModules;
-              _quizzes = parsedQuizzes;
-              _customized = true;
-            }
-          }
+        final parsed = _parseContent(jsonDecode(raw));
+        if (parsed != null) {
+          _modules = parsed.modules;
+          _quizzes = parsed.quizzes;
+          _customized = true;
         }
       } catch (_) {
         // Corrupt content data falls back to the bundled curriculum.

@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to the LICENSIA REST API for accounts and sync. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="LICENSIA"
         android:name="${applicationName}"

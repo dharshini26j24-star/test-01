@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/password_policy.dart';
+import 'api_client.dart';
 
 /// Error codes returned by [AuthService]; the UI localizes them.
 enum AuthError {
@@ -23,19 +24,24 @@ enum AuthError {
   newPasswordWeak,
   newPasswordSame,
   invalidRecovery,
+  rateLimited,
+  serverUnavailable,
 }
 
-/// Access level for a local LICENSIA account.
+/// Access level for a LICENSIA account.
 enum UserRole { learner, admin }
 
 /// Public account details shown in the admin panel (never includes hashes).
 class LocalUser {
   const LocalUser({
+    this.id,
     required this.email,
     required this.role,
     required this.createdAt,
   });
 
+  /// Server-side identifier when the account is managed by the REST API.
+  final String? id;
   final String email;
   final UserRole role;
   final DateTime? createdAt;
@@ -52,17 +58,20 @@ class AuthResult {
   final bool ok;
   final AuthError? error;
 
-  /// One-time recovery code returned only when registering a new account.
+  /// One-time recovery code returned when registering or resetting a password.
   final String? recoveryCode;
 }
 
-/// Local, offline-first authentication for LICENSIA.
+/// Authentication for LICENSIA with offline-first fallback.
 ///
-/// Passwords are never stored in plain text: each account keeps a random salt
-/// and a PBKDF2-HMAC-SHA256 hash. The session is the signed-in email stored in
-/// local preferences so the user stays signed in across restarts.
+/// When an [api] client is provided the backend is authoritative: passwords
+/// are verified against bcrypt hashes in MongoDB and the session uses short
+/// lived JWT access tokens plus rotating refresh tokens. Account details and
+/// a locally derived password hash are cached so the same credentials keep
+/// working when the device is offline. Without [api] the service works fully
+/// on-device using PBKDF2-HMAC-SHA256 hashes stored in local preferences.
 class AuthService extends ChangeNotifier {
-  AuthService(this._prefs, {this.iterations = 60000}) {
+  AuthService(this._prefs, {this.iterations = 60000, this.api}) {
     _currentEmail = _prefs.getString(_sessionKey);
     _migrateAdminRole();
   }
@@ -75,7 +84,12 @@ class AuthService extends ChangeNotifier {
 
   final SharedPreferences _prefs;
   final int iterations;
+
+  /// REST client used in cloud mode; `null` means purely on-device auth.
+  final ApiClient? api;
+
   String? _currentEmail;
+  List<LocalUser>? _remoteUsers;
 
   bool get isLoggedIn => _currentEmail != null;
   String? get currentEmail => _currentEmail;
@@ -89,15 +103,28 @@ class AuthService extends ChangeNotifier {
   bool get isAdmin => currentRole == UserRole.admin;
 
   UserRole roleFor(String email) {
-    final record = _readUsers()[email.trim().toLowerCase()];
+    final normalized = email.trim().toLowerCase();
+    // The latest server account list is authoritative when available.
+    final remote = _remoteUsers;
+    if (remote != null) {
+      for (final user in remote) {
+        if (user.email == normalized) return user.role;
+      }
+    }
+    final record = _readUsers()[normalized];
     if (record is Map<String, dynamic> && record['role'] == 'admin') {
       return UserRole.admin;
     }
     return UserRole.learner;
   }
 
-  /// All local accounts ordered by creation time, without password data.
+  /// Accounts ordered by creation time, without password data.
+  ///
+  /// In cloud mode this is the cached list fetched from `GET /users`; in
+  /// offline mode it is derived from local preferences.
   List<LocalUser> get users {
+    final remote = _remoteUsers;
+    if (remote != null) return remote;
     final users = _readUsers();
     final result = <LocalUser>[];
     for (final entry in users.entries) {
@@ -130,9 +157,71 @@ class AuthService extends ChangeNotifier {
   int get adminCount =>
       users.where((user) => user.role == UserRole.admin).length;
 
-  /// Promotes or demotes a local account while keeping at least one admin.
+  /// Refreshes the account list from the backend (admin only).
+  Future<bool> refreshUsers() async {
+    final client = api;
+    if (client == null || !client.hasSession || !isAdmin) return false;
+    try {
+      final data = await client.get('/users');
+      final raw = data is Map ? data['users'] : null;
+      if (raw is! List) return false;
+      final parsed = <LocalUser>[];
+      for (final item in raw) {
+        final user = _parseRemoteUser(item);
+        if (user != null) parsed.add(user);
+      }
+      parsed.sort((a, b) => a.email.compareTo(b.email));
+      _remoteUsers = List<LocalUser>.unmodifiable(parsed);
+
+      // Mirror server roles into the local cache so offline role checks match.
+      final localUsers = _readUsers();
+      var changed = false;
+      for (final user in parsed) {
+        final record = localUsers[user.email];
+        if (record is Map<String, dynamic> &&
+            record['role'] != user.role.name) {
+          record['role'] = user.role.name;
+          changed = true;
+        }
+      }
+      if (changed) await _writeUsers(localUsers);
+      notifyListeners();
+      return true;
+    } on ApiException {
+      return false;
+    }
+  }
+
+  /// Promotes or demotes an account while keeping at least one admin.
   Future<bool> setUserRole(String email, UserRole role) async {
     final normalized = email.trim().toLowerCase();
+    final client = api;
+    if (client != null) {
+      final target = _findRemoteUser(normalized);
+      final id = target?.id;
+      if (id == null) return false;
+      try {
+        final data = await client.patch(
+          '/users/$id/role',
+          body: {'role': role.name},
+        );
+        final updated = _parseRemoteUser(data is Map ? data['user'] : null);
+        if (updated == null) return false;
+        _replaceRemoteUser(updated);
+        final localUsers = _readUsers();
+        final record = localUsers[normalized];
+        if (record is Map<String, dynamic>) {
+          record['role'] = role.name;
+          localUsers[normalized] = record;
+          await _writeUsers(localUsers);
+        }
+        notifyListeners();
+        return true;
+      } on ApiException {
+        return false;
+      }
+    }
+
     final users = _readUsers();
     final record = users[normalized];
     if (record is! Map<String, dynamic>) return false;
@@ -153,11 +242,33 @@ class AuthService extends ChangeNotifier {
     return true;
   }
 
-  /// Deletes another local account; the signed-in user and the last admin
-  /// cannot be removed.
+  /// Deletes another account; the signed-in user and the last admin cannot be
+  /// removed.
   Future<bool> deleteUser(String email) async {
     final normalized = email.trim().toLowerCase();
     if (normalized == _currentEmail) return false;
+
+    final client = api;
+    if (client != null) {
+      final target = _findRemoteUser(normalized);
+      final id = target?.id;
+      if (id == null) return false;
+      try {
+        await client.delete('/users/$id');
+        _remoteUsers = _remoteUsers
+            ?.where((user) => user.email != normalized)
+            .toList(growable: false);
+        final localUsers = _readUsers();
+        if (localUsers.remove(normalized) != null) {
+          await _writeUsers(localUsers);
+        }
+        notifyListeners();
+        return true;
+      } on ApiException {
+        return false;
+      }
+    }
+
     final users = _readUsers();
     final record = users[normalized];
     if (record is! Map<String, dynamic>) return false;
@@ -198,6 +309,38 @@ class AuthService extends ChangeNotifier {
     }
     if (password != confirmPassword) {
       return const AuthResult.failure(AuthError.passwordsDoNotMatch);
+    }
+
+    final client = api;
+    if (client != null) {
+      try {
+        final data = await client.post(
+          '/auth/register',
+          authenticated: false,
+          body: {
+            'email': normalized,
+            'password': password,
+            'confirmPassword': confirmPassword,
+          },
+        );
+        if (data is Map) {
+          final recoveryCode = data['recoveryCode'] as String?;
+          final stored = await _storeRemoteSession(
+            data,
+            password: password,
+            recoveryCode: recoveryCode,
+          );
+          if (stored) {
+            return AuthResult.success(recoveryCode: recoveryCode);
+          }
+        }
+        return const AuthResult.failure(AuthError.serverUnavailable);
+      } on ApiException catch (error) {
+        if (!error.isNetwork) {
+          return AuthResult.failure(_authErrorFor(error));
+        }
+        // Server unreachable: fall back to an on-device account.
+      }
     }
 
     final users = _readUsers();
@@ -242,6 +385,27 @@ class AuthService extends ChangeNotifier {
       return const AuthResult.failure(AuthError.missingCredentials);
     }
 
+    final client = api;
+    if (client != null) {
+      try {
+        final data = await client.post(
+          '/auth/login',
+          authenticated: false,
+          body: {'email': normalized, 'password': password},
+        );
+        if (data is Map &&
+            await _storeRemoteSession(data, password: password)) {
+          return const AuthResult.success();
+        }
+        return const AuthResult.failure(AuthError.serverUnavailable);
+      } on ApiException catch (error) {
+        if (!error.isNetwork) {
+          return AuthResult.failure(_authErrorFor(error));
+        }
+        // Server unreachable: verify against the cached local hash.
+      }
+    }
+
     final record = _readUsers()[normalized];
     if (record is! Map<String, dynamic>) {
       return const AuthResult.failure(AuthError.invalidCredentials);
@@ -255,6 +419,23 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    final client = api;
+    final refreshToken = client?.refreshToken;
+    if (client != null) {
+      if (refreshToken != null) {
+        try {
+          await client.post(
+            '/auth/logout',
+            authenticated: false,
+            body: {'refreshToken': refreshToken},
+          );
+        } on ApiException {
+          // Best effort: local sign-out must still succeed offline.
+        }
+      }
+      await client.clearTokens();
+      _remoteUsers = null;
+    }
     await _prefs.remove(_sessionKey);
     _currentEmail = null;
     notifyListeners();
@@ -268,6 +449,30 @@ class AuthService extends ChangeNotifier {
     final email = _currentEmail;
     if (email == null) {
       return const AuthResult.failure(AuthError.notSignedIn);
+    }
+
+    final client = api;
+    if (client != null && client.hasSession) {
+      try {
+        final data = await client.post(
+          '/auth/change-password',
+          body: {
+            'currentPassword': currentPassword,
+            'newPassword': newPassword,
+            'confirmNewPassword': confirmNewPassword,
+          },
+        );
+        if (data is Map &&
+            await _storeRemoteSession(data, password: newPassword)) {
+          return const AuthResult.success();
+        }
+        return const AuthResult.failure(AuthError.serverUnavailable);
+      } on ApiException catch (error) {
+        if (!error.isNetwork) {
+          return AuthResult.failure(_authErrorFor(error));
+        }
+        // Offline: update the cached on-device credential below.
+      }
     }
 
     final users = _readUsers();
@@ -307,6 +512,44 @@ class AuthService extends ChangeNotifier {
     required String confirmNewPassword,
   }) async {
     final normalized = email.trim().toLowerCase();
+
+    final client = api;
+    if (client != null) {
+      try {
+        final data = await client.post(
+          '/auth/reset-password',
+          authenticated: false,
+          body: {
+            'email': normalized,
+            'recoveryCode': recoveryCode,
+            'newPassword': newPassword,
+            'confirmNewPassword': confirmNewPassword,
+          },
+        );
+        if (data is Map) {
+          final nextCode = data['recoveryCode'] as String?;
+          final users = _readUsers();
+          final existing = users[normalized];
+          final role = _roleFromName(
+            existing is Map<String, dynamic> ? existing['role'] : null,
+          );
+          await _cacheLocalAccount(
+            email: normalized,
+            password: newPassword,
+            role: role,
+            recoveryCode: nextCode,
+          );
+          return AuthResult.success(recoveryCode: nextCode);
+        }
+        return const AuthResult.failure(AuthError.serverUnavailable);
+      } on ApiException catch (error) {
+        if (!error.isNetwork) {
+          return AuthResult.failure(_authErrorFor(error));
+        }
+        // Offline: try the cached recovery hash below.
+      }
+    }
+
     final users = _readUsers();
     final record = users[normalized];
     if (record is! Map<String, dynamic>) {
@@ -345,6 +588,165 @@ class AuthService extends ChangeNotifier {
 
     await _writeUsers(users);
     return const AuthResult.success();
+  }
+
+  // ---------------------------------------------------------------------
+  // Cloud session helpers
+  // ---------------------------------------------------------------------
+
+  /// Persists server tokens, caches the account locally for offline sign-in
+  /// and marks the user as signed in.
+  Future<bool> _storeRemoteSession(
+    Map<dynamic, dynamic> data, {
+    String? password,
+    String? recoveryCode,
+  }) async {
+    final user = data['user'];
+    if (user is! Map) return false;
+    final email = user['email'];
+    if (email is! String || email.trim().isEmpty) return false;
+    final role = _roleFromName(user['role']);
+    final accessToken = data['accessToken'];
+    final refreshToken = data['refreshToken'];
+    if (accessToken is String && refreshToken is String) {
+      await api?.setTokens(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      );
+    }
+    await _cacheLocalAccount(
+      email: email,
+      password: password,
+      role: role,
+      recoveryCode: recoveryCode,
+      createdAt: DateTime.tryParse(user['createdAt'] as String? ?? ''),
+    );
+    await _setSession(email.trim().toLowerCase());
+    return true;
+  }
+
+  Future<void> _cacheLocalAccount({
+    required String email,
+    required UserRole role,
+    String? password,
+    String? recoveryCode,
+    DateTime? createdAt,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    final users = _readUsers();
+    final existing = users[normalized];
+    final existingRecord = existing is Map<String, dynamic> ? existing : null;
+    final record = <String, dynamic>{
+      ...?existingRecord,
+      'createdAt':
+          existingRecord?['createdAt'] ??
+          (createdAt ?? DateTime.now()).toUtc().toIso8601String(),
+      'role': role.name,
+    };
+    if (password != null) {
+      final salt = _generateSalt();
+      record['salt'] = base64Encode(salt);
+      record['hash'] = base64Encode(_hashPassword(password, salt, iterations));
+      record['iterations'] = iterations;
+      if (recoveryCode != null) {
+        final recoverySalt = _generateSalt();
+        record['recoverySalt'] = base64Encode(recoverySalt);
+        record['recoveryHash'] = base64Encode(
+          _hashPassword(
+            _normalizeRecovery(recoveryCode),
+            recoverySalt,
+            iterations,
+          ),
+        );
+      } else {
+        record.remove('recoverySalt');
+        record.remove('recoveryHash');
+      }
+    }
+    users[normalized] = record;
+    await _writeUsers(users);
+  }
+
+  LocalUser? _parseRemoteUser(Object? value) {
+    if (value is! Map) return null;
+    final email = value['email'];
+    if (email is! String || email.trim().isEmpty) return null;
+    final rawId = value['id'];
+    return LocalUser(
+      id: rawId is String && rawId.isNotEmpty ? rawId : null,
+      email: email.trim().toLowerCase(),
+      role: _roleFromName(value['role']),
+      createdAt: DateTime.tryParse(value['createdAt'] as String? ?? ''),
+    );
+  }
+
+  LocalUser? _findRemoteUser(String email) {
+    final remote = _remoteUsers;
+    if (remote == null) return null;
+    for (final user in remote) {
+      if (user.email == email) return user;
+    }
+    return null;
+  }
+
+  void _replaceRemoteUser(LocalUser updated) {
+    final remote = _remoteUsers;
+    if (remote == null) return;
+    final next = <LocalUser>[];
+    var replaced = false;
+    for (final user in remote) {
+      if (user.email == updated.email) {
+        next.add(updated);
+        replaced = true;
+      } else {
+        next.add(user);
+      }
+    }
+    if (!replaced) next.add(updated);
+    next.sort((a, b) => a.email.compareTo(b.email));
+    _remoteUsers = List<LocalUser>.unmodifiable(next);
+  }
+
+  static UserRole _roleFromName(Object? name) =>
+      name == 'admin' ? UserRole.admin : UserRole.learner;
+
+  static AuthError _authErrorFor(ApiException error) {
+    switch (error.code) {
+      case 'EMAIL_REQUIRED':
+        return AuthError.emailRequired;
+      case 'INVALID_EMAIL':
+        return AuthError.invalidEmail;
+      case 'WEAK_PASSWORD':
+        return AuthError.weakPassword;
+      case 'PASSWORDS_DO_NOT_MATCH':
+        return AuthError.passwordsDoNotMatch;
+      case 'EMAIL_IN_USE':
+        return AuthError.emailInUse;
+      case 'MISSING_CREDENTIALS':
+        return AuthError.missingCredentials;
+      case 'INVALID_CREDENTIALS':
+        return AuthError.invalidCredentials;
+      case 'UNAUTHORIZED':
+      case 'TOKEN_EXPIRED':
+      case 'INVALID_TOKEN':
+      case 'TOKEN_REVOKED':
+        return AuthError.notSignedIn;
+      case 'ACCOUNT_NOT_FOUND':
+      case 'USER_NOT_FOUND':
+        return AuthError.accountNotFound;
+      case 'CURRENT_PASSWORD_INCORRECT':
+        return AuthError.currentPasswordIncorrect;
+      case 'NEW_PASSWORD_WEAK':
+        return AuthError.newPasswordWeak;
+      case 'NEW_PASSWORD_SAME':
+        return AuthError.newPasswordSame;
+      case 'INVALID_RECOVERY':
+        return AuthError.invalidRecovery;
+      case 'RATE_LIMITED':
+        return AuthError.rateLimited;
+      default:
+        return AuthError.serverUnavailable;
+    }
   }
 
   Future<void> _setSession(String email) async {

@@ -251,7 +251,9 @@ class AccountTab extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        strings.accountSecurityNote,
+                        auth.api != null
+                            ? strings.accountCloudSecurityNote
+                            : strings.accountSecurityNote,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                           height: 1.4,

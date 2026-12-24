@@ -7,6 +7,7 @@ import '../utils/password_policy.dart';
 import '../widgets/error_banner.dart';
 import '../widgets/language_menu_button.dart';
 import '../widgets/password_checklist.dart';
+import '../widgets/recovery_code_dialog.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -61,6 +62,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       return;
     }
 
+    final recoveryCode = result.recoveryCode;
+    if (recoveryCode != null) {
+      await showRecoveryCodeDialog(context, recoveryCode);
+      if (!mounted) return;
+    }
     navigator.pop();
     messenger.showSnackBar(
       SnackBar(content: Text(strings.resetPasswordSuccess)),
@@ -111,8 +117,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         border: const OutlineInputBorder(),
                       ),
                       validator: (value) {
-                        final error =
-                            AuthService.validateEmail(value ?? '');
+                        final error = AuthService.validateEmail(value ?? '');
                         return error == null ? null : strings.authError(error);
                       },
                     ),
@@ -199,8 +204,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       ),
                       validator: (value) =>
                           (value ?? '') != _passwordController.text
-                              ? strings.passwordsDoNotMatch
-                              : null,
+                          ? strings.passwordsDoNotMatch
+                          : null,
                     ),
                     const SizedBox(height: 20),
                     FilledButton(
