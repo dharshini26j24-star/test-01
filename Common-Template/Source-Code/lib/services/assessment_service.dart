@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/certification_content.dart';
 import '../models/assessment.dart';
 import '../models/certification.dart';
+import '../models/learning.dart';
+import '../models/quiz.dart';
 
 /// Stores the latest legal awareness assessment result, quiz history and
 /// best certification assessment attempts.
@@ -17,11 +19,14 @@ class AssessmentService extends ChangeNotifier {
   static const String storageKey = 'licensia.assessment.result';
   static const String historyKey = 'licensia.assessment.history';
   static const String certificationKey = 'licensia.certification.results';
+  static const String quizHistoryKey = 'licensia.quiz.history';
   static const int maxHistory = 20;
+  static const int maxQuizHistory = 60;
 
   final SharedPreferences? _prefs;
   AssessmentResult? _result;
   List<AssessmentResult> _history = <AssessmentResult>[];
+  List<QuizAttempt> _quizHistory = <QuizAttempt>[];
   final Map<CertificationLevel, CertificationAttempt> _certifications =
       <CertificationLevel, CertificationAttempt>{};
 
@@ -41,6 +46,91 @@ class AssessmentService extends ChangeNotifier {
       if (attempt.score > best) best = attempt.score;
     }
     return best;
+  }
+
+  /// Practice quiz attempts in chronological order (oldest first).
+  List<QuizAttempt> get quizHistory =>
+      List<QuizAttempt>.unmodifiable(_quizHistory);
+
+  /// The most recent attempt for a practice quiz, if it has been taken.
+  QuizAttempt? latestQuizAttempt(String quizId) {
+    for (var i = _quizHistory.length - 1; i >= 0; i--) {
+      if (_quizHistory[i].quizId == quizId) return _quizHistory[i];
+    }
+    return null;
+  }
+
+  /// Highest score earned on a practice quiz, or zero if not attempted yet.
+  int bestQuizScore(String quizId) {
+    var best = 0;
+    for (final attempt in _quizHistory) {
+      if (attempt.quizId == quizId && attempt.score > best) {
+        best = attempt.score;
+      }
+    }
+    return best;
+  }
+
+  bool hasQuizAttempt(String quizId) => latestQuizAttempt(quizId) != null;
+
+  /// Latest quiz attempts that still have incorrect answers, weakest first.
+  ///
+  /// Each module has one practice quiz. A perfect retake replaces the older
+  /// imperfect result and removes the topic from this list. Ties are ordered
+  /// by most missed answers and then most recent attempt.
+  List<QuizAttempt> get weakTopics {
+    final latestByModule = <LearningModuleId, QuizAttempt>{};
+    for (final attempt in _quizHistory) {
+      latestByModule[attempt.moduleId] = attempt;
+    }
+    final weak =
+        latestByModule.values.where((attempt) => !attempt.isPerfect).toList()
+          ..sort((a, b) {
+            final byRatio = a.ratio.compareTo(b.ratio);
+            if (byRatio != 0) return byRatio;
+            final byMissed = (b.total - b.score).compareTo(a.total - a.score);
+            if (byMissed != 0) return byMissed;
+            return b.completedAt.compareTo(a.completedAt);
+          });
+    return List<QuizAttempt>.unmodifiable(weak);
+  }
+
+  /// Scores a practice quiz automatically from the chosen option indices and
+  /// stores the attempt for personalized weak-topic recommendations.
+  Future<QuizAttempt> submitQuiz(Quiz quiz, List<int?> selectedIndices) async {
+    var score = 0;
+    final incorrect = <String>[];
+    for (var i = 0; i < quiz.questions.length; i++) {
+      final question = quiz.questions[i];
+      final selected = i < selectedIndices.length ? selectedIndices[i] : null;
+      if (selected == question.correctIndex) {
+        score++;
+      } else {
+        incorrect.add(question.id);
+      }
+    }
+
+    final attempt = QuizAttempt(
+      quizId: quiz.id,
+      moduleId: quiz.moduleId,
+      score: score,
+      total: quiz.questions.length,
+      incorrectQuestionIds: List<String>.unmodifiable(incorrect),
+      completedAt: DateTime.now(),
+    );
+
+    _quizHistory = <QuizAttempt>[..._quizHistory, attempt];
+    if (_quizHistory.length > maxQuizHistory) {
+      _quizHistory = _quizHistory.sublist(_quizHistory.length - maxQuizHistory);
+    }
+    notifyListeners();
+    await _prefs?.setString(
+      quizHistoryKey,
+      jsonEncode(
+        _quizHistory.map((item) => item.toJson()).toList(growable: false),
+      ),
+    );
+    return attempt;
   }
 
   /// Best stored attempt for a certification level, if it has been taken.
@@ -133,10 +223,12 @@ class AssessmentService extends ChangeNotifier {
   Future<void> reset() async {
     _result = null;
     _history = <AssessmentResult>[];
+    _quizHistory = <QuizAttempt>[];
     _certifications.clear();
     notifyListeners();
     await _prefs?.remove(storageKey);
     await _prefs?.remove(historyKey);
+    await _prefs?.remove(quizHistoryKey);
     await _prefs?.remove(certificationKey);
   }
 
@@ -154,6 +246,7 @@ class AssessmentService extends ChangeNotifier {
   void _load() {
     _result = _decodeResult(_prefs?.getString(storageKey));
     _history = _decodeHistory(_prefs?.getString(historyKey));
+    _quizHistory = _decodeQuizHistory(_prefs?.getString(quizHistoryKey));
     _certifications.addAll(
       _decodeCertifications(_prefs?.getString(certificationKey)),
     );
@@ -200,6 +293,29 @@ class AssessmentService extends ChangeNotifier {
       // Corrupt history is ignored rather than blocking the assessment.
     }
     return <AssessmentResult>[];
+  }
+
+  static List<QuizAttempt> _decodeQuizHistory(String? raw) {
+    if (raw == null || raw.isEmpty) return <QuizAttempt>[];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        final attempts = <QuizAttempt>[];
+        for (final item in decoded) {
+          if (item is Map<String, dynamic>) {
+            final attempt = QuizAttempt.fromJson(item);
+            if (attempt != null) attempts.add(attempt);
+          }
+        }
+        if (attempts.length > maxQuizHistory) {
+          return attempts.sublist(attempts.length - maxQuizHistory);
+        }
+        return attempts;
+      }
+    } catch (_) {
+      // Corrupt practice quiz history is ignored rather than blocking quizzes.
+    }
+    return <QuizAttempt>[];
   }
 
   static Map<CertificationLevel, CertificationAttempt> _decodeCertifications(

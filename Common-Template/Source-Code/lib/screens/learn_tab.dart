@@ -23,8 +23,12 @@ class LearnTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final result = AssessmentScope.of(context).result;
+    final assessment = AssessmentScope.of(context);
+    final result = assessment.result;
     final progress = ProgressScope.of(context);
+    final weakModuleIds = assessment.weakTopics
+        .map((attempt) => attempt.moduleId)
+        .toList(growable: false);
 
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -57,13 +61,14 @@ class LearnTab extends StatelessWidget {
                   lessons: kAllLessons.length,
                 ),
                 const SizedBox(height: 14),
-                for (final module in _orderedModules(result))
+                for (final module in _orderedModules(result, weakModuleIds))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: _ModuleCard(
                       module: module,
                       result: result,
                       progress: progress,
+                      isWeak: weakModuleIds.contains(module.id),
                     ),
                   ),
               ],
@@ -75,11 +80,19 @@ class LearnTab extends StatelessWidget {
   }
 }
 
-List<LearningModule> _orderedModules(AssessmentResult? result) {
-  if (result == null) return kLearningModules;
+List<LearningModule> _orderedModules(
+  AssessmentResult? result,
+  List<LearningModuleId> weakModuleIds,
+) {
   final ordered = <LearningModule>[];
-  for (final topic in result.recommendedTopics) {
-    ordered.add(moduleForTopic(topic));
+  for (final id in weakModuleIds) {
+    ordered.add(moduleForId(id));
+  }
+  if (result != null) {
+    for (final topic in result.recommendedTopics) {
+      final module = moduleForTopic(topic);
+      if (!ordered.contains(module)) ordered.add(module);
+    }
   }
   for (final module in kLearningModules) {
     if (!ordered.contains(module)) ordered.add(module);
@@ -457,11 +470,13 @@ class _ModuleCard extends StatelessWidget {
     required this.module,
     required this.result,
     required this.progress,
+    required this.isWeak,
   });
 
   final LearningModule module;
   final AssessmentResult? result;
   final ProgressService progress;
+  final bool isWeak;
 
   @override
   Widget build(BuildContext context) {
@@ -473,10 +488,11 @@ class _ModuleCard extends StatelessWidget {
     final topic = module.topic;
     final reviewed = topic != null && progress.isTopicCompleted(topic);
     final recommended =
-        result != null &&
-        topic != null &&
-        result!.recommendedTopics.contains(topic) &&
-        !reviewed;
+        isWeak ||
+        (result != null &&
+            topic != null &&
+            result!.recommendedTopics.contains(topic) &&
+            !reviewed);
     final completedLessons = progress.completedLessonsFor(module);
     final moduleComplete = progress.isModuleComplete(module);
     final ratio = module.lessons.isEmpty
@@ -518,9 +534,13 @@ class _ModuleCard extends StatelessWidget {
                       if (recommended) ...[
                         const SizedBox(height: 6),
                         _ModuleTag(
-                          icon: Icons.auto_awesome_rounded,
-                          label: strings.moduleRecommended,
-                          color: accent,
+                          icon: isWeak
+                              ? Icons.tips_and_updates_rounded
+                              : Icons.auto_awesome_rounded,
+                          label: isWeak
+                              ? strings.quizWeakBadge
+                              : strings.moduleRecommended,
+                          color: isWeak ? scheme.tertiary : accent,
                         ),
                       ],
                       const SizedBox(height: 6),

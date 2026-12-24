@@ -1,10 +1,11 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../data/learning_content.dart';
 import '../l10n/app_strings.dart';
 import '../models/quiz.dart';
+import '../services/assessment_scope.dart';
 import '../services/progress_scope.dart';
+import 'lesson_screen.dart';
 
 /// Interactive multiple-choice quiz with instant feedback after each answer.
 class QuizScreen extends StatefulWidget {
@@ -19,7 +20,8 @@ class QuizScreen extends StatefulWidget {
 class _QuizScreenState extends State<QuizScreen> {
   int _index = 0;
   bool _finished = false;
-  int _score = 0;
+  bool _submitting = false;
+  QuizAttempt? _attempt;
   late final List<int?> _answers;
 
   @override
@@ -36,28 +38,38 @@ class _QuizScreenState extends State<QuizScreen> {
 
   void _select(int option) {
     if (_answer != null) return;
-    final isCorrect = option == _question.correctIndex;
-    setState(() {
-      _answers[_index] = option;
-      if (isCorrect) _score++;
-    });
+    setState(() => _answers[_index] = option);
   }
 
-  void _next() {
-    if (_answer == null) return;
-    if (_isLast) {
-      unawaited(ProgressScope.of(context).recordActivity());
-      setState(() => _finished = true);
+  Future<void> _next() async {
+    if (_answer == null || _submitting) return;
+    if (!_isLast) {
+      setState(() => _index++);
       return;
     }
-    setState(() => _index++);
+
+    setState(() => _submitting = true);
+    final assessment = AssessmentScope.of(context);
+    final progress = ProgressScope.of(context);
+    final attempt = await assessment.submitQuiz(
+      widget.quiz,
+      List<int?>.from(_answers),
+    );
+    await progress.recordActivity();
+    if (!mounted) return;
+    setState(() {
+      _attempt = attempt;
+      _finished = true;
+      _submitting = false;
+    });
   }
 
   void _restart() {
     setState(() {
       _index = 0;
       _finished = false;
-      _score = 0;
+      _submitting = false;
+      _attempt = null;
       for (var i = 0; i < _answers.length; i++) {
         _answers[i] = null;
       }
@@ -68,6 +80,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final languageCode = strings.locale.languageCode;
+    final attempt = _attempt;
 
     return Scaffold(
       appBar: AppBar(
@@ -78,11 +91,11 @@ class _QuizScreenState extends State<QuizScreen> {
         ),
       ),
       body: SafeArea(
-        child: _finished
+        child: _finished && attempt != null
             ? _QuizResults(
                 quiz: widget.quiz,
                 answers: _answers,
-                score: _score,
+                attempt: attempt,
                 onRestart: _restart,
               )
             : _buildQuestion(context, strings, languageCode),
@@ -225,10 +238,18 @@ class _QuizScreenState extends State<QuizScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: FilledButton.icon(
-                  onPressed: answered == null ? null : _next,
-                  icon: Icon(
-                    _isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
-                  ),
+                  onPressed: answered == null || _submitting ? null : _next,
+                  icon: _submitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(
+                          _isLast
+                              ? Icons.check_rounded
+                              : Icons.arrow_forward_rounded,
+                        ),
                   label: Text(
                     _isLast ? strings.quizSeeResults : strings.quizNextQuestion,
                   ),
@@ -386,14 +407,25 @@ class _QuizResults extends StatelessWidget {
   const _QuizResults({
     required this.quiz,
     required this.answers,
-    required this.score,
+    required this.attempt,
     required this.onRestart,
   });
 
   final Quiz quiz;
   final List<int?> answers;
-  final int score;
+  final QuizAttempt attempt;
   final VoidCallback onRestart;
+
+  void _openReviewLesson(BuildContext context) {
+    final module = moduleForId(quiz.moduleId);
+    if (module.lessons.isEmpty) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            LessonScreen(module: module, lesson: module.lessons.first),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -402,6 +434,7 @@ class _QuizResults extends StatelessWidget {
     final strings = AppStrings.of(context);
     final languageCode = strings.locale.languageCode;
     final total = quiz.questions.length;
+    final score = attempt.score;
     final percent = total == 0 ? 0 : ((score / total) * 100).round();
     final isPerfect = score == total;
     final isGood = score / total >= 0.6;
@@ -486,6 +519,14 @@ class _QuizResults extends StatelessWidget {
                   ],
                 ),
               ),
+              if (attempt.incorrectQuestionIds.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                _WeakTopicResultCard(
+                  quiz: quiz,
+                  attempt: attempt,
+                  onReviewLesson: () => _openReviewLesson(context),
+                ),
+              ],
               const SizedBox(height: 22),
               Text(
                 strings.quizReviewTitle,
@@ -525,6 +566,111 @@ class _QuizResults extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _WeakTopicResultCard extends StatelessWidget {
+  const _WeakTopicResultCard({
+    required this.quiz,
+    required this.attempt,
+    required this.onReviewLesson,
+  });
+
+  final Quiz quiz;
+  final QuizAttempt attempt;
+  final VoidCallback onReviewLesson;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+    final languageCode = strings.locale.languageCode;
+    final module = moduleForId(quiz.moduleId);
+    final missed = attempt.total - attempt.score;
+    final percent = ((attempt.ratio) * 100).round();
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: scheme.tertiary.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: scheme.tertiary.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.tips_and_updates_rounded,
+                  color: scheme.tertiary,
+                  size: 23,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.quizWeakResultTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      module.title.resolve(languageCode),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      strings.quizWeakScore(
+                        attempt.score,
+                        attempt.total,
+                        percent,
+                      ),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            strings.quizWeakResultMessage(missed, attempt.total),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.tonalIcon(
+              onPressed: onReviewLesson,
+              icon: const Icon(Icons.menu_book_rounded),
+              label: Text(strings.quizWeakReviewLesson),
+            ),
+          ),
+        ],
       ),
     );
   }

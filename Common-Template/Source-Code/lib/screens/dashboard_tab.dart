@@ -1,13 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/certification_content.dart';
+import '../data/learning_content.dart';
+import '../data/quiz_content.dart';
 import '../l10n/app_strings.dart';
 import '../models/assessment.dart';
+import '../models/learning.dart';
+import '../models/quiz.dart';
 import '../services/assessment_scope.dart';
 import '../services/progress_scope.dart';
 import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
 import 'certification_hub_screen.dart';
+import 'quiz_screen.dart';
 
 /// Personalized learning dashboard shown on the Home tab.
 class DashboardTab extends StatelessWidget {
@@ -26,6 +31,7 @@ class DashboardTab extends StatelessWidget {
     final recommendations =
         result?.nextTopics(progress.completedTopics) ??
         const <AssessmentTopic>[];
+    final weakTopics = assessment.weakTopics;
 
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -71,6 +77,13 @@ class DashboardTab extends StatelessWidget {
                   recommendations: recommendations,
                   onOpenLearn: onOpenLearn,
                 ),
+                if (weakTopics.isNotEmpty) ...[
+                  const SizedBox(height: 28),
+                  _WeakTopicsSection(
+                    attempts: weakTopics,
+                    onOpenLearn: onOpenLearn,
+                  ),
+                ],
                 if (assessment.history.isNotEmpty) ...[
                   const SizedBox(height: 28),
                   _QuizHistorySection(history: assessment.history),
@@ -674,6 +687,188 @@ class _RecommendationCard extends StatelessWidget {
               Icon(Icons.arrow_forward_rounded, color: scheme.primary),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeakTopicsSection extends StatelessWidget {
+  const _WeakTopicsSection({required this.attempts, required this.onOpenLearn});
+
+  final List<QuizAttempt> attempts;
+  final VoidCallback onOpenLearn;
+
+  Quiz? _quizForModule(LearningModuleId moduleId) {
+    for (final quiz in kQuizzes) {
+      if (quiz.moduleId == moduleId) return quiz;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+    final shown = attempts.take(3).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          strings.quizWeakTitle,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          strings.quizWeakSubtitle,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 14),
+        for (final attempt in shown)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _WeakTopicCard(
+              attempt: attempt,
+              quiz: _quizForModule(attempt.moduleId),
+              onOpenLearn: onOpenLearn,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _WeakTopicCard extends StatelessWidget {
+  const _WeakTopicCard({
+    required this.attempt,
+    required this.quiz,
+    required this.onOpenLearn,
+  });
+
+  final QuizAttempt attempt;
+  final Quiz? quiz;
+  final VoidCallback onOpenLearn;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+    final languageCode = strings.locale.languageCode;
+    final module = moduleForId(attempt.moduleId);
+    final percent = (attempt.ratio * 100).round();
+    final quiz = this.quiz;
+
+    return Card(
+      color: scheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _IconBadge(
+                  icon: Icons.tips_and_updates_rounded,
+                  color: scheme.tertiary,
+                  size: 44,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        module.title.resolve(languageCode),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.tertiaryContainer.withValues(
+                                alpha: 0.7,
+                              ),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              strings.quizWeakBadge,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: scheme.onTertiaryContainer,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            strings.quizWeakScore(
+                              attempt.score,
+                              attempt.total,
+                              percent,
+                            ),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: attempt.ratio,
+                minHeight: 6,
+                color: scheme.tertiary,
+                backgroundColor: scheme.tertiary.withValues(alpha: 0.16),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                if (quiz != null)
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => QuizScreen(quiz: quiz),
+                      ),
+                    ),
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: Text(strings.quizWeakRetake),
+                  ),
+                OutlinedButton.icon(
+                  onPressed: onOpenLearn,
+                  icon: const Icon(Icons.menu_book_rounded),
+                  label: Text(strings.quizWeakReviewTopic),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

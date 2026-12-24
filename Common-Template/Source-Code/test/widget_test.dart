@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:licensia/data/certification_content.dart';
+import 'package:licensia/data/quiz_content.dart';
 import 'package:licensia/main.dart';
 import 'package:licensia/models/certification.dart';
+import 'package:licensia/models/quiz.dart';
 import 'package:licensia/services/assessment_service.dart';
 import 'package:licensia/services/auth_service.dart';
 import 'package:licensia/services/locale_controller.dart';
@@ -46,6 +48,29 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
+}
+
+Future<void> _completeQuiz(
+  WidgetTester tester,
+  Quiz quiz,
+  String languageCode, {
+  Set<int> wrongIndexes = const {},
+}) async {
+  for (var i = 0; i < quiz.questions.length; i++) {
+    final question = quiz.questions[i];
+    final optionIndex = wrongIndexes.contains(i)
+        ? (question.correctIndex + 1) % question.options.length
+        : question.correctIndex;
+    await _tapVisible(
+      tester,
+      find.text(question.options[optionIndex].resolve(languageCode)),
+    );
+    final isLast = i == quiz.questions.length - 1;
+    final label = isLast
+        ? (languageCode == 'ta' ? 'முடிவுகளைப் பார்' : 'See results')
+        : (languageCode == 'ta' ? 'அடுத்த வினா' : 'Next question');
+    await _tapVisible(tester, find.text(label));
+  }
 }
 
 Future<void> _completeCertification(
@@ -1178,6 +1203,133 @@ void main() {
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(find.text('வினா 2 / 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('practice quiz saves score and recommends weak topics', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    await _tapVisible(tester, find.text('Start a quiz'));
+    expect(find.text('Not attempted yet'), findsNWidgets(6));
+    expect(find.text('Your weak topics'), findsNothing);
+
+    await _tapVisible(tester, find.text('Start quiz').first);
+    final quiz = kQuizzes.first;
+    await _completeQuiz(tester, quiz, 'en', wrongIndexes: {1});
+
+    expect(find.text('Quiz complete'), findsOneWidget);
+    expect(find.text('3 / 4 correct'), findsOneWidget);
+    expect(find.text('Topic to review'), findsOneWidget);
+    expect(
+      find.text(
+        'You missed 1 of 4 answers. Review the lesson, then try the quiz '
+        'again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Review lesson'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('Review lesson'));
+    expect(find.text('Lesson 1 of 11'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await _tapVisible(tester, find.text('Back to quizzes'));
+    expect(find.text('Your weak topics'), findsOneWidget);
+    expect(
+      find.text(
+        'These topics had missed answers in your latest quizzes. Retake a '
+        'quiz to strengthen them.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('3 / 4 correct · 75%'), findsOneWidget);
+    expect(find.text('Retake quiz'), findsOneWidget);
+    expect(find.text('Best: 3 / 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Needs review'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Your weak topics'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Your weak topics'), findsOneWidget);
+    expect(
+      find.text('Based on your latest quiz scores. Review these topics first.'),
+      findsOneWidget,
+    );
+    expect(find.text('3 / 4 correct · 75%'), findsOneWidget);
+    expect(find.text('Retake quiz'), findsOneWidget);
+    expect(find.text('Review lessons'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('weak-topic recommendations fit a narrow phone in Tamil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    await _tapVisible(tester, find.text('வினாடி வினாவைத் தொடங்குங்கள்'));
+    final start = find.text('வினாடியைத் தொடங்கு').first;
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+
+    await _completeQuiz(tester, kQuizzes.first, 'ta', wrongIndexes: {1});
+
+    expect(find.text('மீள்பார்வை செய்ய வேண்டிய தலைப்பு'), findsOneWidget);
+    expect(
+      find.text(
+        '4-இல் 1 விடைகளைத் தவறவிட்டீர்கள். பாடத்தைப் பார்த்து, பின்னர் '
+        'வினாடியை மீண்டும் முயலுங்கள்.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('பாடத்தை மீள்பார்வை செய்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('வினாடிகளுக்குத் திரும்பு'));
+    expect(find.text('உங்கள் பலவீனமான தலைப்புகள்'), findsOneWidget);
+    expect(find.text('வினாடியை மீண்டும் எடு'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

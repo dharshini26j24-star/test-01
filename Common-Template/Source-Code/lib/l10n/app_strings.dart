@@ -1164,6 +1164,53 @@ class AppStrings {
 
   String get quizResultsSummary => _s('Your result', 'உங்கள் முடிவு');
 
+  String quizBestScore(int best, int total) =>
+      _s('Best: $best / $total', 'சிறந்தது: $best / $total');
+
+  String get quizNotAttempted =>
+      _s('Not attempted yet', 'இன்னும் முயற்சிக்கவில்லை');
+
+  String get quizWeakTitle =>
+      _s('Your weak topics', 'உங்கள் பலவீனமான தலைப்புகள்');
+
+  String get quizWeakSubtitle => _s(
+    'Based on your latest quiz scores. Review these topics first.',
+    'உங்கள் சமீபத்திய வினாடி மதிப்பெண்களின் அடிப்படையில். இந்தத் '
+        'தலைப்புகளை முதலில் பாருங்கள்.',
+  );
+
+  String get quizWeakHubIntro => _s(
+    'These topics had missed answers in your latest quizzes. Retake a quiz to '
+        'strengthen them.',
+    'உங்கள் சமீபத்திய வினாடிகளில் தவறிய விடைகளைக் கொண்ட தலைப்புகள். '
+        'வலுப்படுத்த மீண்டும் ஒரு வினாடியை எடுங்கள்.',
+  );
+
+  String get quizWeakBadge => _s('Needs review', 'மீள்பார்வை தேவை');
+
+  String quizWeakScore(int score, int total, int percent) => _s(
+    '$score / $total correct · $percent%',
+    '$total-இல் $score சரி · $percent%',
+  );
+
+  String get quizWeakRetake => _s('Retake quiz', 'வினாடியை மீண்டும் எடு');
+
+  String get quizWeakReviewTopic =>
+      _s('Review lessons', 'பாடங்களை மீள்பார்வை செய்');
+
+  String get quizWeakResultTitle =>
+      _s('Topic to review', 'மீள்பார்வை செய்ய வேண்டிய தலைப்பு');
+
+  String quizWeakResultMessage(int missed, int total) => _s(
+    'You missed $missed of $total answers. Review the lesson, then try the '
+        'quiz again.',
+    '$total-இல் $missed விடைகளைத் தவறவிட்டீர்கள். பாடத்தைப் பார்த்து, '
+        'பின்னர் வினாடியை மீண்டும் முயலுங்கள்.',
+  );
+
+  String get quizWeakReviewLesson =>
+      _s('Review lesson', 'பாடத்தை மீள்பார்வை செய்');
+
   // Certification assessments
   String get certBannerTitle =>
       _s('Certification assessments', 'சான்றிதழ் மதிப்பீடுகள்');
