@@ -13,12 +13,14 @@ import 'assessment_screen.dart';
 import 'certification_hub_screen.dart';
 import 'copyright_basics_screen.dart';
 import 'creative_commons_screen.dart';
+import 'faq_screen.dart';
+import 'glossary_screen.dart';
+import 'learning_assistant_screen.dart';
 import 'lesson_screen.dart';
 import 'public_domain_guide_screen.dart';
 import 'quiz_hub_screen.dart';
 import 'search_screen.dart';
 import 'tasl_guide_screen.dart';
-import 'glossary_screen.dart';
 
 class LearnTab extends StatelessWidget {
   const LearnTab({super.key});
@@ -48,6 +50,8 @@ class LearnTab extends StatelessWidget {
                 else
                   _PathSummary(result: result),
                 const SizedBox(height: 20),
+                const _GuideBanner(kind: _GuideKind.learningAssistant),
+                const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.copyrightBasics),
                 const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.glossary),
@@ -61,6 +65,8 @@ class LearnTab extends StatelessWidget {
                 const _GuideBanner(kind: _GuideKind.practiceQuizzes),
                 const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.certification),
+                const SizedBox(height: 12),
+                const _GuideBanner(kind: _GuideKind.faq),
                 const SizedBox(height: 24),
                 _ModulesHeader(
                   modules: kLearningModules.length,
@@ -342,6 +348,7 @@ class _PathSummary extends StatelessWidget {
 }
 
 enum _GuideKind {
+  learningAssistant,
   copyrightBasics,
   glossary,
   creativeCommons,
@@ -349,6 +356,7 @@ enum _GuideKind {
   taslAttribution,
   practiceQuizzes,
   certification,
+  faq,
 }
 
 class _GuideBanner extends StatelessWidget {
@@ -372,6 +380,15 @@ class _GuideBanner extends StatelessWidget {
     final WidgetBuilder pageBuilder;
 
     switch (kind) {
+      case _GuideKind.learningAssistant:
+        iconData = Icons.auto_awesome_rounded;
+        title = strings.assistantBannerTitle;
+        subtitle = strings.assistantBannerSubtitle;
+        buttonLabel = strings.assistantBannerButton;
+        buttonIcon = Icons.chat_bubble_outline_rounded;
+        accent = AppTheme.teal;
+        cardColor = AppTheme.teal.withValues(alpha: 0.1);
+        pageBuilder = (_) => const LearningAssistantScreen();
       case _GuideKind.copyrightBasics:
         iconData = Icons.auto_stories_rounded;
         title = strings.copyrightBasicsGuideTitle;
@@ -435,6 +452,15 @@ class _GuideBanner extends StatelessWidget {
         accent = AppTheme.amber;
         cardColor = AppTheme.amber.withValues(alpha: 0.12);
         pageBuilder = (_) => const CertificationHubScreen();
+      case _GuideKind.faq:
+        iconData = Icons.help_center_rounded;
+        title = strings.faqBannerTitle;
+        subtitle = strings.faqBannerSubtitle;
+        buttonLabel = strings.faqBannerButton;
+        buttonIcon = Icons.question_answer_rounded;
+        accent = AppTheme.indigo;
+        cardColor = AppTheme.indigo.withValues(alpha: 0.1);
+        pageBuilder = (_) => const FaqScreen();
     }
 
     final icon = Container(

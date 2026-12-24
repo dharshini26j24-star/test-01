@@ -2171,4 +2171,247 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('FAQs open from Learn, search, filter and link to resources', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('FAQs'), findsOneWidget);
+    await _tapVisible(tester, find.text('Browse FAQs'));
+
+    expect(find.text('Frequently asked questions'), findsOneWidget);
+    expect(find.text('Answers to common questions'), findsOneWidget);
+    expect(find.text('16 questions'), findsNWidgets(2));
+    expect(find.text('General education · not legal advice'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNWidgets(6));
+
+    await _tapVisible(tester, find.text('What is copyright?'));
+    expect(
+      find.textContaining('Copyright is a legal right that protects original'),
+      findsOneWidget,
+    );
+
+    await _tapVisible(
+      tester,
+      find.byKey(
+        const ValueKey(
+          'faq-resource-faq-what-is-copyright-lesson-'
+          'copyright-what-it-protects',
+        ),
+      ),
+    );
+    expect(find.text('What Copyright Protects'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Frequently asked questions'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'TASL');
+    await tester.pumpAndSettle();
+    expect(find.text('1 question'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('faq-item-faq-how-to-attribute')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('faq-item-faq-what-is-copyright')),
+      findsNothing,
+    );
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('16 questions'), findsNWidgets(2));
+
+    await tester.enterText(find.byType(TextField), 'zzzzzz');
+    await tester.pumpAndSettle();
+    expect(find.text('0 questions'), findsOneWidget);
+    expect(find.text('No answers found'), findsOneWidget);
+    await _tapVisible(
+      tester,
+      find.widgetWithText(OutlinedButton, 'Clear filters'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('16 questions'), findsNWidgets(2));
+
+    await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'Licensing'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 questions'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('faq-item-faq-what-is-creative-commons')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('faq-item-faq-fair-use')), findsNothing);
+
+    await _tapVisible(
+      tester,
+      find.text('What is the difference between CC0 and the public domain?'),
+    );
+    expect(
+      find.textContaining('The public domain means a work is no longer'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('learning assistant answers questions and opens next steps', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Learning assistant'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning assistant'), findsOneWidget);
+    expect(find.text('Your study guide'), findsOneWidget);
+    expect(find.text('Try asking'), findsOneWidget);
+    expect(
+      find.textContaining('I am the LICENSIA learning assistant'),
+      findsOneWidget,
+    );
+    expect(find.byType(ActionChip), findsNWidgets(6));
+
+    await _tapVisible(
+      tester,
+      find.byKey(const ValueKey('assistant-suggestion-1')),
+    );
+    expect(find.text('Explain fair use'), findsNWidgets(2));
+    expect(
+      find.textContaining('Fair use (called fair dealing in some countries)'),
+      findsOneWidget,
+    );
+    expect(find.text('Next steps'), findsOneWidget);
+
+    await _tapVisible(
+      tester,
+      find.byKey(
+        const ValueKey('assistant-action-2-lesson-fair-use-four-factors'),
+      ),
+    );
+    expect(find.text('The Four Fair Use Factors'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Your study guide'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'What next?');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('A good next step is'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('assistant-action-4-assessment-')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey('assistant-action-4-lesson-copyright-what-it-protects'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextField), 'zzzz qqqq');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('I can help with copyright basics'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('New conversation'));
+    await tester.pumpAndSettle();
+    expect(find.text('zzzz qqqq'), findsNothing);
+    expect(
+      find.textContaining('I can help with copyright basics'),
+      findsNothing,
+    );
+    expect(
+      find.textContaining('I am the LICENSIA learning assistant'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('FAQs and learning assistant fit a narrow phone in Tamil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('அடிக்கடி கேட்கப்படும் கேள்விகள்'), findsOneWidget);
+    await _tapVisible(tester, find.text('கேள்விகளைப் பார்'));
+
+    expect(find.text('பொதுவான கேள்விகளுக்கான பதில்கள்'), findsOneWidget);
+    expect(find.text('16 கேள்விகள்'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byType(TextField), 'TASL');
+    await tester.pumpAndSettle();
+    expect(find.text('1 கேள்வி'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('faq-item-faq-how-to-attribute')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('தேடலை அழி'));
+    await tester.pumpAndSettle();
+    expect(find.text('16 கேள்விகள்'), findsNWidgets(2));
+
+    await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'உரிமமிடல்'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 கேள்விகள்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.text('உதவியாளரிடம் கேளுங்கள்'));
+
+    expect(find.text('கற்றல் உதவியாளர்'), findsOneWidget);
+    expect(find.text('உங்கள் படிப்பு வழிகாட்டி'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(
+      tester,
+      find.byKey(const ValueKey('assistant-suggestion-0')),
+    );
+    expect(find.textContaining('அடுத்ததாக'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byType(TextField), 'பொது உரிமை என்றால் என்ன?');
+    await tester.tap(find.byTooltip('அனுப்பு'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('பொது உரிமையில் உள்ளன'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -262,6 +262,153 @@ class AppStrings {
 
   String get glossaryClearFilters => _s('Clear filters', 'வடிகட்டிகளை அழி');
 
+  // FAQs
+  String get faqTitle =>
+      _s('Frequently asked questions', 'அடிக்கடி கேட்கப்படும் கேள்விகள்');
+
+  String get faqBannerTitle => _s('FAQs', 'அடிக்கடி கேட்கப்படும் கேள்விகள்');
+
+  String get faqBannerSubtitle => _s(
+    'Quick answers about copyright, Creative Commons, sharing and using '
+        'LICENSIA.',
+    'பதிப்புரிமை, கிரியேட்டிவ் காமன்ஸ், பகிர்வு மற்றும் LICENSIA பயன்பாடு '
+        'குறித்த விரைவான பதில்கள்.',
+  );
+
+  String get faqBannerButton => _s('Browse FAQs', 'கேள்விகளைப் பார்');
+
+  String get faqHeadline =>
+      _s('Answers to common questions', 'பொதுவான கேள்விகளுக்கான பதில்கள்');
+
+  String get faqIntro => _s(
+    'Clear, plain-language answers about copyright, licensing and learning '
+        'with LICENSIA.',
+    'பதிப்புரிமை, உரிமமிடல் மற்றும் LICENSIA மூலம் கற்பது குறித்த தெளிவான '
+        'எளிய பதில்கள்.',
+  );
+
+  String get faqSearchHint => _s('Search FAQs', 'கேள்விகளைத் தேடுங்கள்');
+
+  String get faqFilterAll => _s('All topics', 'அனைத்து தலைப்புகள்');
+
+  String get faqCategoryBasics =>
+      _s('Copyright basics', 'பதிப்புரிமை அடிப்படைகள்');
+
+  String get faqCategoryLicensing => _s('Licensing', 'உரிமமிடல்');
+
+  String get faqCategoryUsing => _s('Using content', 'உள்ளடக்கப் பயன்பாடு');
+
+  String get faqCategorySharing =>
+      _s('Sharing your work', 'உங்கள் படைப்பைப் பகிர்வது');
+
+  String get faqCategoryLearning => _s('Learning & account', 'கற்றல் & கணக்கு');
+
+  String faqCount(int count) => count == 1
+      ? _s('1 question', '1 கேள்வி')
+      : _s('$count questions', '$count கேள்விகள்');
+
+  String faqTotalCount(int count) => count == 1
+      ? _s('1 question', '1 கேள்வி')
+      : _s('$count questions', '$count கேள்விகள்');
+
+  String get faqFocusBadge => _s('Related answer', 'தொடர்புடைய பதில்');
+
+  String get faqRelatedLabel =>
+      _s('Explore related content', 'தொடர்புடைய உள்ளடக்கத்தைப் பார்');
+
+  String get faqNoResultsTitle =>
+      _s('No answers found', 'பதில்கள் எதுவும் கிடைக்கவில்லை');
+
+  String get faqNoResultsBody => _s(
+    'Try a shorter question or choose a different topic.',
+    'சிறிய கேள்வியை முயற்சிக்கவும் அல்லது வேறு தலைப்பைத் தேர்ந்தெடுக்கவும்.',
+  );
+
+  String get faqClearFilters => _s('Clear filters', 'வடிகட்டிகளை அழி');
+
+  String get faqDisclaimer => _s(
+    'These answers are general education, not legal advice. Laws differ by '
+        'country, so consult a qualified professional for real disputes.',
+    'இந்தப் பதில்கள் பொதுக் கல்விக்கானவை; சட்ட ஆலோசனை அல்ல. சட்டங்கள் '
+        'நாடுகளுக்கு ஏற்ப வேறுபடும்; எனவே உண்மையான சர்ச்சைகளுக்குத் '
+        'தகுதியான நிபுணரை அணுகுங்கள்.',
+  );
+
+  String get faqDisclaimerShort => _s(
+    'General education · not legal advice',
+    'பொதுக் கல்வி · சட்ட ஆலோசனை அல்ல',
+  );
+
+  // Learning assistant
+  String get assistantTitle => _s('Learning assistant', 'கற்றல் உதவியாளர்');
+
+  String get assistantBannerTitle =>
+      _s('Learning assistant', 'கற்றல் உதவியாளர்');
+
+  String get assistantBannerSubtitle => _s(
+    'Ask what to learn next or get plain-language explanations.',
+    'அடுத்து என்ன கற்பது என்று கேளுங்கள் அல்லது எளிய விளக்கங்களைப் பெறுங்கள்.',
+  );
+
+  String get assistantBannerButton =>
+      _s('Ask the assistant', 'உதவியாளரிடம் கேளுங்கள்');
+
+  String get assistantHeadline =>
+      _s('Your study guide', 'உங்கள் படிப்பு வழிகாட்டி');
+
+  String get assistantIntro => _s(
+    'Ask about copyright, fair use, Creative Commons, attribution or what to '
+        'learn next. Answers are prepared offline from LICENSIA content and '
+        'give educational guidance, not legal advice.',
+    'பதிப்புரிமை, நியாயமான பயன்பாடு, கிரியேட்டிவ் காமன்ஸ், நன்றி கூறுதல் '
+        'அல்லது அடுத்து என்ன கற்பது பற்றிக் கேளுங்கள். பதில்கள் LICENSIA '
+        'உள்ளடக்கத்திலிருந்து ஆஃப்லைனில் தயாராகின்றன; இவை கல்வி '
+        'வழிகாட்டலே தவிர சட்ட ஆலோசனை அல்ல.',
+  );
+
+  String get assistantDisclaimerShort => _s(
+    'Offline educational guidance, not legal advice.',
+    'ஆஃப்லைன் கல்வி வழிகாட்டி; சட்ட ஆலோசனை அல்ல.',
+  );
+
+  String get assistantTryAsking =>
+      _s('Try asking', 'இவற்றைக் கேட்டுப் பாருங்கள்');
+
+  String get assistantSuggestionNext =>
+      _s('What should I learn next?', 'அடுத்து நான் என்ன கற்க வேண்டும்?');
+
+  String get assistantSuggestionFairUse =>
+      _s('Explain fair use', 'நியாயமான பயன்பாட்டை விளக்குங்கள்');
+
+  String get assistantSuggestionChooseLicense =>
+      _s('Help me choose a license', 'உரிமத்தைத் தேர்வு செய்ய உதவுங்கள்');
+
+  String get assistantSuggestionAttribution =>
+      _s('How do I give credit?', 'எப்படி நன்றி கூறுவது?');
+
+  String get assistantSuggestionPublicDomain =>
+      _s('What is public domain?', 'பொது உரிமை என்றால் என்ன?');
+
+  String get assistantSuggestionStudyPlan =>
+      _s('Make a study plan', 'படிப்புத் திட்டம் தயார் செய்யுங்கள்');
+
+  String get assistantInputHint => _s(
+    'Ask about copyright, licenses or learning',
+    'பதிப்புரிமை, உரிமங்கள் அல்லது கற்றல் பற்றிக் கேளுங்கள்',
+  );
+
+  String get assistantSendTooltip => _s('Send', 'அனுப்பு');
+
+  String get assistantNextSteps => _s('Next steps', 'அடுத்த படிகள்');
+
+  String get assistantClearTooltip => _s('New conversation', 'புதிய உரையாடல்');
+
+  String get assistantActionAssessment =>
+      _s('Take the awareness check', 'விழிப்புணர்வுத் தேர்வை எடுங்கள்');
+
+  String get assistantActionCertification =>
+      _s('Open certification path', 'சான்றிதழ்ப் பாதையைத் திற');
+
   // Account
   String get accountTitle => _s('Your account', 'உங்கள் கணக்கு');
 

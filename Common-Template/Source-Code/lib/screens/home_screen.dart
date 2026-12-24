@@ -6,6 +6,7 @@ import '../widgets/language_menu_button.dart';
 import 'account_tab.dart';
 import 'dashboard_tab.dart';
 import 'learn_tab.dart';
+import 'learning_assistant_screen.dart';
 import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -31,6 +32,15 @@ class _HomeScreenState extends State<HomeScreen> {
         titleSpacing: 20,
         title: const BrandLockup(markSize: 32),
         actions: [
+          IconButton(
+            tooltip: strings.assistantTitle,
+            icon: const Icon(Icons.auto_awesome_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const LearningAssistantScreen(),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: strings.searchTooltip,
             icon: const Icon(Icons.search_rounded),
