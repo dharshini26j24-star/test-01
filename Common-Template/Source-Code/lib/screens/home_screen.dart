@@ -4,6 +4,7 @@ import '../l10n/app_strings.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/language_menu_button.dart';
 import 'account_tab.dart';
+import 'dashboard_tab.dart';
 import 'learn_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -16,27 +17,13 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
+  void _openLearn() {
+    setState(() => _index = 1);
+  }
+
   @override
   Widget build(BuildContext context) {
-    const accountIndex = 3;
     final strings = AppStrings.of(context);
-    final sections = [
-      _Section(
-        icon: Icons.home_rounded,
-        title: strings.homeTitle,
-        message: strings.homeMessage,
-      ),
-      _Section(
-        icon: Icons.menu_book_rounded,
-        title: strings.learnTitle,
-        message: strings.learnMessage,
-      ),
-      _Section(
-        icon: Icons.balance_rounded,
-        title: strings.licensesTitle,
-        message: strings.licensesMessage,
-      ),
-    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -44,11 +31,16 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const BrandLockup(markSize: 32),
         actions: const [LanguageMenuButton()],
       ),
-      body: _index == accountIndex
-          ? const AccountTab()
-          : _index == 1
-              ? const LearnTab()
-              : _SectionPlaceholder(section: sections[_index]),
+      body: switch (_index) {
+        0 => DashboardTab(onOpenLearn: _openLearn),
+        1 => const LearnTab(),
+        2 => _SectionPlaceholder(
+            icon: Icons.balance_rounded,
+            title: strings.licensesTitle,
+            message: strings.licensesMessage,
+          ),
+        _ => const AccountTab(),
+      },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (value) => setState(() => _index = value),
@@ -80,9 +72,15 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _SectionPlaceholder extends StatelessWidget {
-  const _SectionPlaceholder({required this.section});
+  const _SectionPlaceholder({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
 
-  final _Section section;
+  final IconData icon;
+  final String title;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -93,10 +91,10 @@ class _SectionPlaceholder extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(section.icon, size: 56, color: theme.colorScheme.primary),
+            Icon(icon, size: 56, color: theme.colorScheme.primary),
             const SizedBox(height: 16),
             Text(
-              section.title,
+              title,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -104,7 +102,7 @@ class _SectionPlaceholder extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              section.message,
+              message,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -115,16 +113,4 @@ class _SectionPlaceholder extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Section {
-  const _Section({
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
 }

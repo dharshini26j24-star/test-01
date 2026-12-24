@@ -87,6 +87,17 @@ class AssessmentResult {
         .toList();
   }
 
+  /// Unfinished missed topics first, then any other topics not yet reviewed.
+  List<AssessmentTopic> nextTopics(Set<AssessmentTopic> completedTopics) {
+    final fromRecommendations = recommendedTopics
+        .where((topic) => !completedTopics.contains(topic))
+        .toList();
+    if (fromRecommendations.isNotEmpty) return fromRecommendations;
+    return AssessmentTopic.values
+        .where((topic) => !completedTopics.contains(topic))
+        .toList();
+  }
+
   Map<String, dynamic> toJson() => {
         'score': score,
         'total': total,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_strings.dart';
 import '../models/assessment.dart';
 import '../services/assessment_scope.dart';
+import '../services/progress_scope.dart';
 import '../widgets/language_menu_button.dart';
 
 class AssessmentScreen extends StatefulWidget {
@@ -40,7 +41,10 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
     setState(() => _submitting = true);
     final navigator = Navigator.of(context);
-    await AssessmentScope.of(context).submit(Map<String, int>.from(_selected));
+    final assessment = AssessmentScope.of(context);
+    final progress = ProgressScope.of(context);
+    await assessment.submit(Map<String, int>.from(_selected));
+    await progress.recordActivity();
     if (!mounted) return;
     navigator.pop();
   }

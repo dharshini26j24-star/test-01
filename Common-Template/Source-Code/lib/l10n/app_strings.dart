@@ -597,6 +597,134 @@ class AppStrings {
     }
   }
 
+  String assessmentLevel(AssessmentLevel level) {
+    switch (level) {
+      case AssessmentLevel.beginner:
+        return levelBeginner;
+      case AssessmentLevel.intermediate:
+        return levelIntermediate;
+      case AssessmentLevel.advanced:
+        return levelAdvanced;
+    }
+  }
+
+  String assessmentLevelDescription(AssessmentLevel level) {
+    switch (level) {
+      case AssessmentLevel.beginner:
+        return levelBeginnerDesc;
+      case AssessmentLevel.intermediate:
+        return levelIntermediateDesc;
+      case AssessmentLevel.advanced:
+        return levelAdvancedDesc;
+    }
+  }
+
+  // Dashboard
+  String get dashboardTitle => _s('Your dashboard', 'உங்கள் டாஷ்போர்டு');
+
+  String get dashboardSubtitle =>
+      _s('Your personal learning snapshot.', 'உங்கள் தனிப்பட்ட கற்றல் பார்வை.');
+
+  String get dashboardProgress => _s('Progress', 'முன்னேற்றம்');
+
+  String get dashboardTopicsCompleted =>
+      _s('Topics completed', 'முடிக்கப்பட்ட தலைப்புகள்');
+
+  String get dashboardStreak => _s('Learning streak', 'கற்றல் தொடர்');
+
+  String get dashboardQuizScore =>
+      _s('Latest quiz score', 'சமீபத்திய வினாடி வினா மதிப்பெண்');
+
+  String get dashboardNotTaken => _s('Not taken yet', 'இன்னும் எடுக்கவில்லை');
+
+  String _daysEn(int days) => days == 1 ? '1 day' : '$days days';
+
+  String _daysTa(int days) => days == 1 ? '1 நாள்' : '$days நாட்கள்';
+
+  String dashboardDays(int days) => _s(_daysEn(days), _daysTa(days));
+
+  String dashboardLongestStreak(int days) => _s(
+        'Longest: ${_daysEn(days)}',
+        'நீண்ட தொடர்: ${_daysTa(days)}',
+      );
+
+  String dashboardBestScore(int best, int total) =>
+      _s('Best: $best / $total', 'சிறந்தது: $best / $total');
+
+  String dashboardAttempts(int count) => _s(
+        count == 1 ? '1 attempt' : '$count attempts',
+        count == 1 ? '1 முயற்சி' : '$count முயற்சிகள்',
+      );
+
+  String get streakActiveToday =>
+      _s('Active today — keep it going!', 'இன்று செயலில் உள்ளது — தொடருங்கள்!');
+
+  String get streakKeepGoing => _s(
+        'Review a topic today to extend it.',
+        'இன்று ஒரு தலைப்பைப் பார்த்து தொடரை நீட்டுங்கள்.',
+      );
+
+  String get streakStartToday => _s(
+        'Start today by reviewing a topic.',
+        'இன்று ஒரு தலைப்பைப் பார்த்து தொடங்குங்கள்.',
+      );
+
+  String get dashboardYourLevel => _s('Your level', 'உங்கள் நிலை');
+
+  String dashboardPathProgress(int done, int total) => _s(
+        '$done of $total topics reviewed',
+        '$total தலைப்புகளில் $done பார்த்துவிட்டீர்கள்',
+      );
+
+  String get dashboardOpenLearningPath =>
+      _s('Open learning path', 'கற்றல் பாதையைத் திற');
+
+  String get dashboardCheckTitle => _s(
+        'Take your legal awareness check',
+        'உங்கள் சட்ட விழிப்புணர்வு சோதனையை எடுங்கள்',
+      );
+
+  String get dashboardCheckMessage => _s(
+        'Answer 5 quick questions to unlock your personalized level, '
+            'recommendations and progress path.',
+        'உங்கள் தனிப்பயன் நிலை, பரிந்துரைகள் மற்றும் முன்னேற்றப் பாதையை அறிய '
+            '5 சிறிய கேள்விகளுக்கு பதிலளியுங்கள்.',
+      );
+
+  String get dashboardStartCheck => _s('Start check', 'சோதனையைத் தொடங்கு');
+
+  String get dashboardRecommendations =>
+      _s('Recommended next', 'அடுத்து பரிந்துரைக்கப்படுபவை');
+
+  String get dashboardRecommendationsSubtitle => _s(
+        'Based on your latest quiz score and completed topics.',
+        'உங்கள் சமீபத்திய வினாடி மதிப்பெண் மற்றும் முடிக்கப்பட்ட தலைப்புகளின் '
+            'அடிப்படையில்.',
+      );
+
+  String get dashboardRecommendationsNoAssessment => _s(
+        'Take the legal awareness check to unlock recommendations.',
+        'பரிந்துரைகளைப் பெற சட்ட விழிப்புணர்வு சோதனையை எடுங்கள்.',
+      );
+
+  String get dashboardAllComplete => _s(
+        'You have completed all five topics. Retake the check to keep your '
+            'knowledge sharp.',
+        'ஐந்து தலைப்புகளையும் முடித்துவிட்டீர்கள். உங்கள் அறிவை புதுப்பிக்க '
+            'சோதனையை மீண்டும் எடுங்கள்.',
+      );
+
+  String get dashboardViewAll => _s('View all in Learn', 'அனைத்தையும் கற்க பிரிவில் காண்க');
+
+  String get quizHistoryTitle => _s('Quiz history', 'வினாடி வினா வரலாறு');
+
+  String attemptNumber(int number) => _s('Attempt $number', 'முயற்சி $number');
+
+  String get markTopicCompleted =>
+      _s('Mark as reviewed', 'பார்த்ததாகக் குறி');
+
+  String get topicCompleted => _s('Reviewed', 'பார்த்துவிட்டீர்கள்');
+
   // Language switcher
   String get language => _s('Language', 'மொழி');
 
