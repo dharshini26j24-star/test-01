@@ -77,3 +77,32 @@ This gap in knowledge leads to accidental infringement, content takedowns, accou
 
 **How LICENSIA addresses it:** teach the rules in plain language, explain what each license allows, help users check whether content can be reused, and show exactly how to credit creators correctly — so fewer people infringe by accident.
 
+---
+
+## Prompt 4 — Proposed Solution
+
+**LICENSIA provides simple explanations and practical guidance about copyright.**
+
+Instead of dense legal text, LICENSIA breaks copyright into short, clear lessons and turns them into tools people can actually use when they create or share content.
+
+### Simple explanations
+
+- **Plain-language lessons** on copyright, fair use, public domain, and plagiarism — no legal jargon.
+- **License explainer** that describes what each Creative Commons license allows and requires, with a side-by-side comparison.
+- **Myth-busters** that correct common misunderstandings, such as "if it's online, it's free to use".
+
+### Practical guidance
+
+- **License chooser** — a guided questionnaire that recommends a suitable Creative Commons license for your own work.
+- **Reuse checker** — check what you can and cannot do with someone else's content.
+- **Attribution generator** — build a correct TASL credit (Title, Author, Source, License) to copy and paste.
+- **Creator toolkit** — generate license badges, embed codes, and license notices for your work.
+- **Quizzes** — short checks that reinforce what you have learned.
+
+### Built to be accessible
+
+The solution works as a **web app and Android app**, supports **multiple languages**, is **screen-reader friendly**, and offers an **offline mode** on Android so guides and the license chooser remain available without a connection.
+
+> LICENSIA provides educational information, not legal advice.
+
+
