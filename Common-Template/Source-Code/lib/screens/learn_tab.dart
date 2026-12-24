@@ -9,6 +9,7 @@ import '../services/progress_scope.dart';
 import '../services/progress_service.dart';
 import '../utils/learning_visuals.dart';
 import 'assessment_screen.dart';
+import 'copyright_basics_screen.dart';
 import 'lesson_screen.dart';
 
 class LearnTab extends StatelessWidget {
@@ -32,7 +33,9 @@ class LearnTab extends StatelessWidget {
                   const _AssessmentIntro()
                 else
                   _PathSummary(result: result),
-                const SizedBox(height: 26),
+                const SizedBox(height: 20),
+                const _BasicsGuideBanner(),
+                const SizedBox(height: 24),
                 _ModulesHeader(
                   modules: kLearningModules.length,
                   lessons: kAllLessons.length,
@@ -233,6 +236,91 @@ class _PathSummary extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _BasicsGuideBanner extends StatelessWidget {
+  const _BasicsGuideBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+
+    final icon = Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(Icons.auto_stories_rounded, color: scheme.primary, size: 25),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          strings.copyrightBasicsGuideTitle,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            height: 1.25,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          strings.copyrightBasicsGuideSubtitle,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+    final button = FilledButton.icon(
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const CopyrightBasicsScreen()),
+      ),
+      icon: const Icon(Icons.menu_book_rounded),
+      label: Text(strings.copyrightBasicsGuideButton),
+    );
+
+    return Card(
+      color: scheme.primaryContainer.withValues(alpha: 0.45),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 560) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      icon,
+                      const SizedBox(width: 12),
+                      Expanded(child: text),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  button,
+                ],
+              );
+            }
+            return Row(
+              children: [
+                icon,
+                const SizedBox(width: 12),
+                Expanded(child: text),
+                const SizedBox(width: 16),
+                button,
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

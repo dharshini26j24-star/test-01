@@ -732,6 +732,71 @@ class AppStrings {
     '$total பாடங்களில் $done முடிந்தது',
   );
 
+  // Copyright basics quick guide
+  String get copyrightBasicsGuideTitle =>
+      _s('Copyright basics made simple', 'பதிப்புரிமை அடிப்படைகள் எளிமையாக');
+
+  String get copyrightBasicsGuideSubtitle => _s(
+    'Plain-language definitions with real-world examples.',
+    'எளிய விளக்கங்களும் நடைமுறை உலக எடுத்துக்காட்டுகளும்.',
+  );
+
+  String get copyrightBasicsGuideButton =>
+      _s('Open quick guide', 'விரைவு வழிகாட்டியைத் திற');
+
+  String get copyrightBasicsScreenTitle =>
+      _s('Copyright basics', 'பதிப்புரிமை அடிப்படைகள்');
+
+  String get copyrightBasicsHeadline => _s(
+    'Copyright basics, simply explained',
+    'பதிப்புரிமை அடிப்படைகள், எளிமையாக விளக்கப்பட்டவை',
+  );
+
+  String get copyrightBasicsIntro => _s(
+    'Learn what copyright is, what it protects and when others may use a '
+        'work — in plain words, with real-world examples.',
+    'பதிப்புரிமை என்றால் என்ன, அது எதைப் பாதுகாக்கிறது, மற்றவர்கள் எப்போது '
+        'பயன்படுத்தலாம் என்பதை எளிய சொற்களிலும் நிஜ உலக எடுத்துக்காட்டுகளிலும் '
+        'அறியுங்கள்.',
+  );
+
+  String get copyrightBasicsAtAGlance => _s('At a glance', 'ஒரு பார்வையில்');
+
+  String get copyrightBasicsRulesTitle =>
+      _s('Four simple rules', 'நான்கு எளிய விதிகள்');
+
+  String get copyrightBasicsDefinitionsTitle =>
+      _s('Simple definitions', 'எளிய விளக்கங்கள்');
+
+  String get copyrightBasicsDefinitionsSubtitle => _s(
+    'A plain-language glossary with real-world examples.',
+    'நடைமுறை உலக எடுத்துக்காட்டுகளுடன் கூடிய எளிய சொற்களஞ்சியம்.',
+  );
+
+  String copyrightBasicsTermCount(int count) =>
+      _s(count == 1 ? '1 term' : '$count terms', '$count சொற்கள்');
+
+  String get copyrightBasicsSimpleDefinition =>
+      _s('Simple definition', 'எளிய விளக்கம்');
+
+  String get copyrightBasicsRealWorldExample =>
+      _s('Real-world example', 'நடைமுறை உலக எடுத்துக்காட்டு');
+
+  String get copyrightBasicsGoDeeperTitle => _s(
+    'Go deeper: Copyright Basics module',
+    'மேலும் ஆழமாக: பதிப்புரிமை அடிப்படைகள் தொகுதி',
+  );
+
+  String get copyrightBasicsGoDeeperSubtitle => _s(
+    'Explore these ideas in two detailed lessons with examples and key '
+        'takeaways.',
+    'இரண்டு விரிவான பாடங்களிலும் எடுத்துக்காட்டுகளிலும் இதே கருத்துகளை '
+        'ஆராயுங்கள்.',
+  );
+
+  String get copyrightBasicsStartLesson =>
+      _s('Start lesson 1', 'பாடம் 1-ஐத் தொடங்கு');
+
   // Learning modules and lessons
   String get learningModulesTitle => _s('Learning modules', 'கற்றல் தொகுதிகள்');
 

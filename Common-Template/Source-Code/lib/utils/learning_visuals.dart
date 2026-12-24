@@ -33,3 +33,39 @@ Color moduleColor(LearningModuleId id) {
       return AppTheme.amber;
   }
 }
+
+IconData copyrightTermIcon(String id) {
+  switch (id) {
+    case 'copyright':
+      return Icons.copyright_rounded;
+    case 'original-work':
+      return Icons.draw_rounded;
+    case 'fixation':
+      return Icons.save_alt_rounded;
+    case 'idea-expression':
+      return Icons.lightbulb_outline_rounded;
+    case 'exclusive-rights':
+      return Icons.key_rounded;
+    case 'copyright-owner':
+      return Icons.person_outline_rounded;
+    case 'infringement':
+      return Icons.gavel_rounded;
+    case 'fair-use':
+      return Icons.balance_rounded;
+    case 'public-domain':
+      return Icons.lock_open_rounded;
+    case 'creative-commons':
+      return Icons.public_rounded;
+    case 'attribution':
+      return Icons.assignment_ind_rounded;
+    case 'copyright-term':
+      return Icons.hourglass_bottom_rounded;
+    default:
+      return Icons.info_outline_rounded;
+  }
+}
+
+Color copyrightTermColor(int index) {
+  const colors = [AppTheme.teal, AppTheme.indigo, AppTheme.amber];
+  return colors[index % colors.length];
+}

@@ -449,6 +449,116 @@ void main() {
     expect(find.text('Copyright basics'), findsOneWidget);
   });
 
+  testWidgets('copyright basics guide shows definitions and real examples', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Copyright basics made simple'), findsOneWidget);
+    final openGuide = find.text('Open quick guide');
+    await tester.ensureVisible(openGuide);
+    await tester.pumpAndSettle();
+    await tester.tap(openGuide);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Copyright basics, simply explained'), findsOneWidget);
+    expect(find.text('Four simple rules'), findsOneWidget);
+    expect(find.text('Simple definitions'), findsOneWidget);
+    expect(find.text('12 terms'), findsOneWidget);
+    expect(find.text('SIMPLE DEFINITION'), findsNWidgets(12));
+    expect(find.text('Real-world example'), findsNWidgets(12));
+    expect(find.text('Copyright'), findsOneWidget);
+    expect(
+      find.textContaining('When Anika writes and records an original song'),
+      findsOneWidget,
+    );
+
+    final creativeCommons = find.text('Creative Commons licence');
+    await tester.ensureVisible(creativeCommons);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('A teacher shares a worksheet under CC BY-NC-SA'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    final startLesson = find.text('Start lesson 1');
+    await tester.ensureVisible(startLesson);
+    await tester.pumpAndSettle();
+    await tester.tap(startLesson);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lesson 1 of 11'), findsOneWidget);
+    expect(find.text('What Copyright Protects'), findsOneWidget);
+  });
+
+  testWidgets('copyright basics guide fits a narrow phone in Tamil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({
+      AssessmentService.storageKey: jsonEncode(
+        _attempt(
+          score: 4,
+          incorrectTopics: ['publicDomain'],
+          completedAt: DateTime(2026, 12, 24),
+        ),
+      ),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('பதிப்புரிமை அடிப்படைகள் எளிமையாக'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final openGuide = find.text('விரைவு வழிகாட்டியைத் திற');
+    await tester.ensureVisible(openGuide);
+    await tester.pumpAndSettle();
+    await tester.tap(openGuide);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('பதிப்புரிமை அடிப்படைகள், எளிமையாக விளக்கப்பட்டவை'),
+      findsOneWidget,
+    );
+    expect(find.text('எளிய விளக்கங்கள்'), findsOneWidget);
+    expect(find.text('12 சொற்கள்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final list = find.byType(ListView).first;
+    await tester.drag(list, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.drag(list, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('lesson reader fits a narrow phone with Tamil content', (
     tester,
   ) async {
