@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../services/auth_scope.dart';
 import '../services/auth_service.dart';
 import '../utils/password_policy.dart';
 import '../widgets/error_banner.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/password_checklist.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
@@ -23,7 +25,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _busy = false;
-  String? _error;
+  AuthError? _error;
 
   @override
   void dispose() {
@@ -42,6 +44,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final strings = AppStrings.of(context);
     final result = await AuthScope.of(context).resetPassword(
       email: _emailController.text,
       recoveryCode: _codeController.text,
@@ -60,9 +63,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     navigator.pop();
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Password updated. You can sign in with your new password.'),
-      ),
+      SnackBar(content: Text(strings.resetPasswordSuccess)),
     );
   }
 
@@ -70,9 +71,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Reset password')),
+      appBar: AppBar(
+        title: Text(strings.resetPasswordTitle),
+        actions: const [LanguageMenuButton()],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -85,15 +90,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Enter the recovery code you saved when you created your '
-                      'account, then choose a new password.',
+                      strings.resetPasswordMessage,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 16),
-                      ErrorBanner(message: _error!),
+                      ErrorBanner(message: strings.authError(_error!)),
                     ],
                     const SizedBox(height: 20),
                     TextFormField(
@@ -101,27 +105,30 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.email],
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.mail_outline_rounded),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: strings.emailLabel,
+                        prefixIcon: const Icon(Icons.mail_outline_rounded),
+                        border: const OutlineInputBorder(),
                       ),
-                      validator: (value) =>
-                          AuthService.validateEmail(value ?? ''),
+                      validator: (value) {
+                        final error =
+                            AuthService.validateEmail(value ?? '');
+                        return error == null ? null : strings.authError(error);
+                      },
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
                       controller: _codeController,
                       textCapitalization: TextCapitalization.characters,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Recovery code',
+                      decoration: InputDecoration(
+                        labelText: strings.recoveryCodeLabel,
                         hintText: 'XXXX-XXXX-XXXX',
-                        prefixIcon: Icon(Icons.key_rounded),
-                        border: OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.key_rounded),
+                        border: const OutlineInputBorder(),
                       ),
                       validator: (value) => (value ?? '').trim().isEmpty
-                          ? 'Recovery code is required.'
+                          ? strings.recoveryCodeRequired
                           : null,
                     ),
                     const SizedBox(height: 14),
@@ -131,13 +138,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.newPassword],
                       decoration: InputDecoration(
-                        labelText: 'New password',
+                        labelText: strings.newPasswordLabel,
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
                           tooltip: _obscurePassword
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? strings.showPassword
+                              : strings.hidePassword,
                           onPressed: () => setState(
                             () => _obscurePassword = !_obscurePassword,
                           ),
@@ -150,9 +157,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       ),
                       validator: (value) {
                         final password = value ?? '';
-                        if (password.isEmpty) return 'New password is required.';
+                        if (password.isEmpty) {
+                          return strings.newPasswordRequired;
+                        }
                         if (!PasswordPolicy.isStrong(password)) {
-                          return PasswordPolicy.summary;
+                          return strings.passwordSummary;
                         }
                         return null;
                       },
@@ -171,13 +180,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       autofillHints: const [AutofillHints.newPassword],
                       onFieldSubmitted: (_) => _submit(),
                       decoration: InputDecoration(
-                        labelText: 'Confirm new password',
+                        labelText: strings.confirmNewPasswordLabel,
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
                           tooltip: _obscureConfirm
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? strings.showPassword
+                              : strings.hidePassword,
                           onPressed: () => setState(
                             () => _obscureConfirm = !_obscureConfirm,
                           ),
@@ -190,7 +199,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       ),
                       validator: (value) =>
                           (value ?? '') != _passwordController.text
-                              ? 'Passwords do not match.'
+                              ? strings.passwordsDoNotMatch
                               : null,
                     ),
                     const SizedBox(height: 20),
@@ -202,7 +211,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Reset password'),
+                          : Text(strings.resetPasswordButton),
                     ),
                   ],
                 ),

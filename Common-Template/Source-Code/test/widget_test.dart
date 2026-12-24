@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:licensia/main.dart';
 import 'package:licensia/services/auth_service.dart';
+import 'package:licensia/services/locale_controller.dart';
 
 Future<LicensiaApp> _buildApp() async {
   final prefs = await SharedPreferences.getInstance();
@@ -67,5 +68,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
+  });
+
+  testWidgets('switches between English and Tamil across screens',
+      (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    final auth = AuthService(prefs, iterations: 500);
+
+    await tester.pumpWidget(
+      LicensiaApp(authService: auth, localeController: locale),
+    );
+    expect(find.text('Get started'), findsOneWidget);
+
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('தொடங்குங்கள்'), findsOneWidget);
+    await tester.tap(find.text('தொடங்குங்கள்'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('முகப்பு'), findsOneWidget);
+    await tester.tap(find.text('கணக்கு'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('உங்கள் கணக்கு'), findsOneWidget);
+    expect(find.text('உள்நுழையவும் அல்லது கணக்கை உருவாக்கவும்'), findsOneWidget);
   });
 }

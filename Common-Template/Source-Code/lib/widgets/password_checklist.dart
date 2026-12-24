@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../utils/password_policy.dart';
 
@@ -13,13 +14,8 @@ class PasswordChecklist extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final met = <bool>[
-      password.length >= PasswordPolicy.minLength,
-      RegExp(r'[A-Z]').hasMatch(password),
-      RegExp(r'[a-z]').hasMatch(password),
-      RegExp(r'[0-9]').hasMatch(password),
-      RegExp(r'[^A-Za-z0-9]').hasMatch(password),
-    ];
+    final strings = AppStrings.of(context);
+    final unmet = PasswordPolicy.unmet(password);
 
     return Container(
       width: double.infinity,
@@ -32,33 +28,37 @@ class PasswordChecklist extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Password strength',
+            strings.passwordStrength,
             style: theme.textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
-          for (var i = 0; i < PasswordPolicy.requirements.length; i++)
+          for (final rule in PasswordRule.values)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(
                 children: [
                   Icon(
-                    met[i]
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
+                    unmet.contains(rule)
+                        ? Icons.radio_button_unchecked_rounded
+                        : Icons.check_circle_rounded,
                     size: 16,
-                    color: met[i] ? AppTheme.teal : scheme.outline,
+                    color: unmet.contains(rule)
+                        ? scheme.outline
+                        : AppTheme.teal,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      PasswordPolicy.requirements[i],
+                      strings.passwordRule(rule),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: met[i]
-                            ? scheme.onSurface
-                            : scheme.onSurfaceVariant,
-                        fontWeight: met[i] ? FontWeight.w600 : FontWeight.w400,
+                        color: unmet.contains(rule)
+                            ? scheme.onSurfaceVariant
+                            : scheme.onSurface,
+                        fontWeight: unmet.contains(rule)
+                            ? FontWeight.w400
+                            : FontWeight.w600,
                       ),
                     ),
                   ),

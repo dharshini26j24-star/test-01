@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/language_menu_button.dart';
 import 'home_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -17,8 +19,9 @@ class WelcomeScreen extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) {
-        final theme = Theme.of(context);
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        final strings = AppStrings.of(sheetContext);
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -29,12 +32,12 @@ class WelcomeScreen extends StatelessWidget {
                 const BrandLockup(showTagline: true, markSize: 36),
                 const SizedBox(height: 16),
                 Text(
-                  'Understand copyright, choose a license and reuse content safely.',
+                  strings.aboutSummary,
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'LICENSIA provides educational information, not legal advice.',
+                  strings.disclaimer,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -100,7 +103,12 @@ class WelcomeScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const BrandLockup(showTagline: true),
+        const Row(
+          children: [
+            Expanded(child: BrandLockup(showTagline: true)),
+            LanguageMenuButton(),
+          ],
+        ),
         const SizedBox(height: 56),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -118,7 +126,12 @@ class WelcomeScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const BrandLockup(showTagline: true, markSize: 40),
+        const Row(
+          children: [
+            Expanded(child: BrandLockup(showTagline: true, markSize: 40)),
+            LanguageMenuButton(),
+          ],
+        ),
         const SizedBox(height: 32),
         _buildHero(context),
         const SizedBox(height: 32),
@@ -130,6 +143,7 @@ class WelcomeScreen extends StatelessWidget {
   Widget _buildHero(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +162,7 @@ class WelcomeScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Creative Commons & legal awareness',
+                  strings.tagline,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onPrimaryContainer,
                     fontWeight: FontWeight.w600,
@@ -160,7 +174,7 @@ class WelcomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Text(
-          'Create, share and reuse with confidence.',
+          strings.welcomeHeadline,
           style: theme.textTheme.displaySmall?.copyWith(
             fontWeight: FontWeight.w800,
             height: 1.08,
@@ -169,8 +183,7 @@ class WelcomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'LICENSIA turns copyright and content licensing into clear, practical '
-          'guidance — so you always know what you can use and how to credit it.',
+          strings.welcomeSubtitle,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: scheme.onSurfaceVariant,
             height: 1.5,
@@ -184,23 +197,23 @@ class WelcomeScreen extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => _getStarted(context),
               icon: const Icon(Icons.arrow_forward_rounded),
-              label: const Text('Get started'),
+              label: Text(strings.getStarted),
             ),
             OutlinedButton.icon(
               onPressed: () => _openAbout(context),
               icon: const Icon(Icons.info_outline_rounded),
-              label: const Text('Learn more'),
+              label: Text(strings.learnMore),
             ),
           ],
         ),
         const SizedBox(height: 24),
-        const Wrap(
+        Wrap(
           spacing: 20,
           runSpacing: 8,
           children: [
-            _TrustItem(label: 'Free to use'),
-            _TrustItem(label: 'Works offline'),
-            _TrustItem(label: 'No account needed'),
+            _TrustItem(label: strings.trustFree),
+            _TrustItem(label: strings.trustOffline),
+            _TrustItem(label: strings.trustNoAccount),
           ],
         ),
       ],
@@ -247,30 +260,6 @@ class _Feature {
   final String description;
 }
 
-const List<_Feature> _features = [
-  _Feature(
-    icon: Icons.copyright_rounded,
-    color: AppTheme.teal,
-    title: 'Understand copyright',
-    description:
-        'Short, plain-language lessons on copyright, fair use and the public domain.',
-  ),
-  _Feature(
-    icon: Icons.balance_rounded,
-    color: AppTheme.indigo,
-    title: 'Choose the right license',
-    description:
-        'Answer a few questions and get a Creative Commons license that fits your work.',
-  ),
-  _Feature(
-    icon: Icons.fact_check_rounded,
-    color: AppTheme.amber,
-    title: 'Reuse safely',
-    description:
-        'Check how content can be used and generate a correct attribution every time.',
-  ),
-];
-
 class _FeaturePanel extends StatelessWidget {
   const _FeaturePanel();
 
@@ -278,6 +267,27 @@ class _FeaturePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+    final features = [
+      _Feature(
+        icon: Icons.copyright_rounded,
+        color: AppTheme.teal,
+        title: strings.featureCopyrightTitle,
+        description: strings.featureCopyrightDesc,
+      ),
+      _Feature(
+        icon: Icons.balance_rounded,
+        color: AppTheme.indigo,
+        title: strings.featureLicenseTitle,
+        description: strings.featureLicenseDesc,
+      ),
+      _Feature(
+        icon: Icons.fact_check_rounded,
+        color: AppTheme.amber,
+        title: strings.featureReuseTitle,
+        description: strings.featureReuseDesc,
+      ),
+    ];
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -297,7 +307,7 @@ class _FeaturePanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'WHAT YOU CAN DO',
+            strings.whatYouCanDo,
             style: theme.textTheme.labelSmall?.copyWith(
               color: scheme.primary,
               fontWeight: FontWeight.w800,
@@ -305,9 +315,9 @@ class _FeaturePanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          for (var i = 0; i < _features.length; i++) ...[
+          for (var i = 0; i < features.length; i++) ...[
             if (i > 0) const SizedBox(height: 18),
-            _FeatureTile(feature: _features[i]),
+            _FeatureTile(feature: features[i]),
           ],
         ],
       ),

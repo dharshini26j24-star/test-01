@@ -1,29 +1,21 @@
 /// Shared password rules for registration, password change and reset.
+enum PasswordRule { minLength, uppercase, lowercase, number, symbol }
+
 class PasswordPolicy {
   const PasswordPolicy._();
 
   static const int minLength = 8;
 
-  static const List<String> requirements = [
-    'At least 8 characters',
-    'One uppercase letter (A-Z)',
-    'One lowercase letter (a-z)',
-    'One number (0-9)',
-    'One symbol (!@#\$%...)',
-  ];
-
-  static const String summary =
-      'Use at least 8 characters with an uppercase letter, a lowercase letter, '
-      'a number and a symbol.';
-
-  /// Returns the unmet requirement labels for [password].
-  static List<String> unmet(String password) {
-    final issues = <String>[];
-    if (password.length < minLength) issues.add(requirements[0]);
-    if (!RegExp(r'[A-Z]').hasMatch(password)) issues.add(requirements[1]);
-    if (!RegExp(r'[a-z]').hasMatch(password)) issues.add(requirements[2]);
-    if (!RegExp(r'[0-9]').hasMatch(password)) issues.add(requirements[3]);
-    if (!RegExp(r'[^A-Za-z0-9]').hasMatch(password)) issues.add(requirements[4]);
+  /// Returns the unmet rules for [password].
+  static List<PasswordRule> unmet(String password) {
+    final issues = <PasswordRule>[];
+    if (password.length < minLength) issues.add(PasswordRule.minLength);
+    if (!RegExp(r'[A-Z]').hasMatch(password)) issues.add(PasswordRule.uppercase);
+    if (!RegExp(r'[a-z]').hasMatch(password)) issues.add(PasswordRule.lowercase);
+    if (!RegExp(r'[0-9]').hasMatch(password)) issues.add(PasswordRule.number);
+    if (!RegExp(r'[^A-Za-z0-9]').hasMatch(password)) {
+      issues.add(PasswordRule.symbol);
+    }
     return issues;
   }
 

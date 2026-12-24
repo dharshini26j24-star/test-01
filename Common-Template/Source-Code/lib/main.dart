@@ -1,33 +1,71 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n/app_strings.dart';
 import 'screens/welcome_screen.dart';
 import 'services/auth_scope.dart';
 import 'services/auth_service.dart';
+import 'services/locale_controller.dart';
+import 'services/locale_scope.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  runApp(LicensiaApp(authService: AuthService(prefs)));
+  runApp(
+    LicensiaApp(
+      authService: AuthService(prefs),
+      localeController: LocaleController(prefs),
+    ),
+  );
 }
 
-class LicensiaApp extends StatelessWidget {
-  const LicensiaApp({super.key, required this.authService});
+class LicensiaApp extends StatefulWidget {
+  const LicensiaApp({super.key, required this.authService, this.localeController});
 
   final AuthService authService;
+  final LocaleController? localeController;
+
+  @override
+  State<LicensiaApp> createState() => _LicensiaAppState();
+}
+
+class _LicensiaAppState extends State<LicensiaApp> {
+  late final LocaleController _localeController =
+      widget.localeController ?? LocaleController();
+  late final bool _ownsController = widget.localeController == null;
+
+  @override
+  void dispose() {
+    if (_ownsController) _localeController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return AuthScope(
-      auth: authService,
-      child: MaterialApp(
-        title: 'LICENSIA',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.system,
-        home: const WelcomeScreen(),
+      auth: widget.authService,
+      child: LocaleScope(
+        controller: _localeController,
+        child: ListenableBuilder(
+          listenable: _localeController,
+          builder: (context, _) {
+            return MaterialApp(
+              title: 'LICENSIA',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light(),
+              darkTheme: AppTheme.dark(),
+              themeMode: ThemeMode.system,
+              locale: _localeController.locale,
+              supportedLocales: LocaleController.supportedLocales,
+              localizationsDelegates: [
+                AppStrings.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              home: const WelcomeScreen(),
+            );
+          },
+        ),
       ),
     );
   }

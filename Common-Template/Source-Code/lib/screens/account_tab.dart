@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../services/auth_scope.dart';
+import '../services/locale_scope.dart';
+import '../widgets/language_menu_button.dart';
 import 'auth_screen.dart';
 import 'change_password_screen.dart';
 
@@ -11,7 +14,9 @@ class AccountTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
     final auth = AuthScope.of(context);
+    final locale = LocaleScope.of(context);
 
     if (!auth.isLoggedIn) {
       return Center(
@@ -37,15 +42,14 @@ class AccountTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Your account',
+                  strings.accountTitle,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Sign in or create a local account to save your licenses and '
-                  'progress on this device.',
+                  strings.accountSignedOutMessage,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -58,7 +62,18 @@ class AccountTab extends StatelessWidget {
                     MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
                   ),
                   icon: const Icon(Icons.login_rounded),
-                  label: const Text('Sign in or create account'),
+                  label: Text(strings.signInOrCreate),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  color: scheme.surfaceContainerLow,
+                  child: ListTile(
+                    leading: const Icon(Icons.language_rounded),
+                    title: Text(strings.language),
+                    subtitle: Text(locale.languageLabel),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => showLanguagePicker(context),
+                  ),
                 ),
               ],
             ),
@@ -111,7 +126,7 @@ class AccountTab extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Signed in on this device',
+                                strings.signedInOnDevice,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
@@ -130,7 +145,7 @@ class AccountTab extends StatelessWidget {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.password_rounded),
-                        title: const Text('Change password'),
+                        title: Text(strings.changePassword),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
@@ -140,9 +155,17 @@ class AccountTab extends StatelessWidget {
                       ),
                       const Divider(height: 1),
                       ListTile(
+                        leading: const Icon(Icons.language_rounded),
+                        title: Text(strings.language),
+                        subtitle: Text(locale.languageLabel),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => showLanguagePicker(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
                         leading: Icon(Icons.logout_rounded, color: scheme.error),
                         title: Text(
-                          'Log out',
+                          strings.logout,
                           style: TextStyle(
                             color: scheme.error,
                             fontWeight: FontWeight.w600,
@@ -152,7 +175,7 @@ class AccountTab extends StatelessWidget {
                           final messenger = ScaffoldMessenger.of(context);
                           await auth.logout();
                           messenger.showSnackBar(
-                            const SnackBar(content: Text('Signed out.')),
+                            SnackBar(content: Text(strings.signedOut)),
                           );
                         },
                       ),
@@ -171,8 +194,7 @@ class AccountTab extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Your password is stored on this device only, as a '
-                        'salted hash. Never share your password or recovery code.',
+                        strings.accountSecurityNote,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                           height: 1.4,

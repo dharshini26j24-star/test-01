@@ -8,6 +8,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/password_policy.dart';
 
+/// Error codes returned by [AuthService]; the UI localizes them.
+enum AuthError {
+  emailRequired,
+  invalidEmail,
+  weakPassword,
+  passwordsDoNotMatch,
+  emailInUse,
+  missingCredentials,
+  invalidCredentials,
+  notSignedIn,
+  accountNotFound,
+  currentPasswordIncorrect,
+  newPasswordWeak,
+  newPasswordSame,
+  invalidRecovery,
+}
+
 /// Outcome of an authentication operation.
 class AuthResult {
   const AuthResult.success({this.recoveryCode})
@@ -19,7 +36,7 @@ class AuthResult {
         recoveryCode = null;
 
   final bool ok;
-  final String? error;
+  final AuthError? error;
 
   /// One-time recovery code returned only when registering a new account.
   final String? recoveryCode;
@@ -37,7 +54,6 @@ class AuthService extends ChangeNotifier {
 
   static const String _usersKey = 'licensia.auth.users';
   static const String _sessionKey = 'licensia.auth.session';
-  static const String _invalidCredentials = 'Invalid email or password.';
   static const int _saltLength = 16;
   static const int _keyLength = 32;
   static const String _recoveryAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -49,11 +65,11 @@ class AuthService extends ChangeNotifier {
   bool get isLoggedIn => _currentEmail != null;
   String? get currentEmail => _currentEmail;
 
-  static String? validateEmail(String email) {
+  static AuthError? validateEmail(String email) {
     final value = email.trim();
-    if (value.isEmpty) return 'Email is required.';
+    if (value.isEmpty) return AuthError.emailRequired;
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
-      return 'Enter a valid email address.';
+      return AuthError.invalidEmail;
     }
     return null;
   }
@@ -68,18 +84,14 @@ class AuthService extends ChangeNotifier {
     if (emailError != null) return AuthResult.failure(emailError);
 
     final issues = PasswordPolicy.unmet(password);
-    if (issues.isNotEmpty) {
-      return const AuthResult.failure('Password does not meet the requirements.');
-    }
+    if (issues.isNotEmpty) return const AuthResult.failure(AuthError.weakPassword);
     if (password != confirmPassword) {
-      return const AuthResult.failure('Passwords do not match.');
+      return const AuthResult.failure(AuthError.passwordsDoNotMatch);
     }
 
     final users = _readUsers();
     if (users.containsKey(normalized)) {
-      return const AuthResult.failure(
-        'An account with this email already exists.',
-      );
+      return const AuthResult.failure(AuthError.emailInUse);
     }
 
     final salt = _generateSalt();
@@ -108,15 +120,15 @@ class AuthService extends ChangeNotifier {
   }) async {
     final normalized = email.trim().toLowerCase();
     if (normalized.isEmpty || password.isEmpty) {
-      return const AuthResult.failure('Enter your email and password.');
+      return const AuthResult.failure(AuthError.missingCredentials);
     }
 
     final record = _readUsers()[normalized];
     if (record is! Map<String, dynamic>) {
-      return const AuthResult.failure(_invalidCredentials);
+      return const AuthResult.failure(AuthError.invalidCredentials);
     }
     if (!_verifyPassword(password, record)) {
-      return const AuthResult.failure(_invalidCredentials);
+      return const AuthResult.failure(AuthError.invalidCredentials);
     }
 
     await _setSession(normalized);
@@ -136,29 +148,27 @@ class AuthService extends ChangeNotifier {
   }) async {
     final email = _currentEmail;
     if (email == null) {
-      return const AuthResult.failure('You must be signed in.');
+      return const AuthResult.failure(AuthError.notSignedIn);
     }
 
     final users = _readUsers();
     final record = users[email];
     if (record is! Map<String, dynamic>) {
-      return const AuthResult.failure('Account not found.');
+      return const AuthResult.failure(AuthError.accountNotFound);
     }
     if (!_verifyPassword(currentPassword, record)) {
-      return const AuthResult.failure('Current password is incorrect.');
+      return const AuthResult.failure(AuthError.currentPasswordIncorrect);
     }
 
     final issues = PasswordPolicy.unmet(newPassword);
     if (issues.isNotEmpty) {
-      return const AuthResult.failure('New password does not meet the requirements.');
+      return const AuthResult.failure(AuthError.newPasswordWeak);
     }
     if (newPassword != confirmNewPassword) {
-      return const AuthResult.failure('Passwords do not match.');
+      return const AuthResult.failure(AuthError.passwordsDoNotMatch);
     }
     if (newPassword == currentPassword) {
-      return const AuthResult.failure(
-        'New password must be different from the current one.',
-      );
+      return const AuthResult.failure(AuthError.newPasswordSame);
     }
 
     final salt = _generateSalt();
@@ -181,13 +191,13 @@ class AuthService extends ChangeNotifier {
     final users = _readUsers();
     final record = users[normalized];
     if (record is! Map<String, dynamic>) {
-      return const AuthResult.failure('Invalid email or recovery code.');
+      return const AuthResult.failure(AuthError.invalidRecovery);
     }
 
     final recoverySalt = record['recoverySalt'];
     final recoveryHash = record['recoveryHash'];
     if (recoverySalt is! String || recoveryHash is! String) {
-      return const AuthResult.failure('Invalid email or recovery code.');
+      return const AuthResult.failure(AuthError.invalidRecovery);
     }
 
     final iterations = record['iterations'] as int? ?? this.iterations;
@@ -197,15 +207,15 @@ class AuthService extends ChangeNotifier {
       iterations,
     );
     if (!_constantTimeEquals(actual, base64Decode(recoveryHash))) {
-      return const AuthResult.failure('Invalid email or recovery code.');
+      return const AuthResult.failure(AuthError.invalidRecovery);
     }
 
     final issues = PasswordPolicy.unmet(newPassword);
     if (issues.isNotEmpty) {
-      return const AuthResult.failure('New password does not meet the requirements.');
+      return const AuthResult.failure(AuthError.newPasswordWeak);
     }
     if (newPassword != confirmNewPassword) {
-      return const AuthResult.failure('Passwords do not match.');
+      return const AuthResult.failure(AuthError.passwordsDoNotMatch);
     }
 
     final salt = _generateSalt();
@@ -272,7 +282,12 @@ class AuthService extends ChangeNotifier {
   }
 
   /// PBKDF2-HMAC-SHA256 key derivation.
-  List<int> _pbkdf2(List<int> password, List<int> salt, int iterations, int length) {
+  List<int> _pbkdf2(
+    List<int> password,
+    List<int> salt,
+    int iterations,
+    int length,
+  ) {
     final hmac = Hmac(sha256, password);
     final blockCount = (length / 32).ceil();
     final output = <int>[];

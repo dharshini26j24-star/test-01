@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
 
 /// The LICENSIA logo mark: a rounded gradient tile with a copyright symbol.
@@ -47,6 +48,7 @@ class BrandLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final strings = AppStrings.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -69,7 +71,7 @@ class BrandLockup extends StatelessWidget {
               ),
               if (showTagline)
                 Text(
-                  'Creative Commons & legal awareness',
+                  strings.tagline,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(

@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../services/auth_scope.dart';
+import '../services/auth_service.dart';
 import '../utils/password_policy.dart';
 import '../widgets/error_banner.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/password_checklist.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -22,7 +25,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   bool _obscureNew = true;
   bool _obscureConfirm = true;
   bool _busy = false;
-  String? _error;
+  AuthError? _error;
 
   @override
   void dispose() {
@@ -40,6 +43,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final strings = AppStrings.of(context);
     final result = await AuthScope.of(context).changePassword(
       currentPassword: _currentController.text,
       newPassword: _newController.text,
@@ -57,7 +61,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
     navigator.pop();
     messenger.showSnackBar(
-      const SnackBar(content: Text('Password changed successfully.')),
+      SnackBar(content: Text(strings.changePasswordSuccess)),
     );
   }
 
@@ -65,9 +69,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Change password')),
+      appBar: AppBar(
+        title: Text(strings.changePasswordTitle),
+        actions: const [LanguageMenuButton()],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -80,15 +88,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Choose a new password for your account. You will stay '
-                      'signed in on this device.',
+                      strings.changePasswordMessage,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 16),
-                      ErrorBanner(message: _error!),
+                      ErrorBanner(message: strings.authError(_error!)),
                     ],
                     const SizedBox(height: 20),
                     TextFormField(
@@ -97,13 +104,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.password],
                       decoration: InputDecoration(
-                        labelText: 'Current password',
+                        labelText: strings.currentPasswordLabel,
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
                           tooltip: _obscureCurrent
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? strings.showPassword
+                              : strings.hidePassword,
                           onPressed: () => setState(
                             () => _obscureCurrent = !_obscureCurrent,
                           ),
@@ -115,7 +122,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         ),
                       ),
                       validator: (value) => (value ?? '').isEmpty
-                          ? 'Current password is required.'
+                          ? strings.currentPasswordRequired
                           : null,
                     ),
                     const SizedBox(height: 14),
@@ -125,12 +132,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.newPassword],
                       decoration: InputDecoration(
-                        labelText: 'New password',
+                        labelText: strings.newPasswordLabel,
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
-                          tooltip:
-                              _obscureNew ? 'Show password' : 'Hide password',
+                          tooltip: _obscureNew
+                              ? strings.showPassword
+                              : strings.hidePassword,
                           onPressed: () =>
                               setState(() => _obscureNew = !_obscureNew),
                           icon: Icon(
@@ -142,9 +150,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       ),
                       validator: (value) {
                         final password = value ?? '';
-                        if (password.isEmpty) return 'New password is required.';
+                        if (password.isEmpty) {
+                          return strings.newPasswordRequired;
+                        }
                         if (!PasswordPolicy.isStrong(password)) {
-                          return PasswordPolicy.summary;
+                          return strings.passwordSummary;
                         }
                         return null;
                       },
@@ -163,13 +173,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       autofillHints: const [AutofillHints.newPassword],
                       onFieldSubmitted: (_) => _submit(),
                       decoration: InputDecoration(
-                        labelText: 'Confirm new password',
+                        labelText: strings.confirmNewPasswordLabel,
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
                           tooltip: _obscureConfirm
-                              ? 'Show password'
-                              : 'Hide password',
+                              ? strings.showPassword
+                              : strings.hidePassword,
                           onPressed: () => setState(
                             () => _obscureConfirm = !_obscureConfirm,
                           ),
@@ -182,7 +192,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       ),
                       validator: (value) =>
                           (value ?? '') != _newController.text
-                              ? 'Passwords do not match.'
+                              ? strings.passwordsDoNotMatch
                               : null,
                     ),
                     const SizedBox(height: 20),
@@ -194,7 +204,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Update password'),
+                          : Text(strings.updatePassword),
                     ),
                   ],
                 ),

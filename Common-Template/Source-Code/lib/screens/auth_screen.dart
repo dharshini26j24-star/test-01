@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../services/auth_scope.dart';
 import '../services/auth_service.dart';
 import '../utils/password_policy.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/error_banner.dart';
+import '../widgets/language_menu_button.dart';
 import '../widgets/password_checklist.dart';
 import 'reset_password_screen.dart';
 
@@ -30,7 +32,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _busy = false;
-  String? _error;
+  AuthError? _error;
 
   bool get _isRegister => _mode == _AuthMode.register;
 
@@ -102,9 +104,13 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
 
     return Scaffold(
-      appBar: AppBar(backgroundColor: Colors.transparent),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        actions: const [LanguageMenuButton()],
+      ),
       extendBodyBehindAppBar: true,
       body: Container(
         decoration: BoxDecoration(
@@ -150,7 +156,9 @@ class _AuthScreenState extends State<AuthScreen> {
                         const BrandLockup(showTagline: true, markSize: 40),
                         const SizedBox(height: 24),
                         Text(
-                          _isRegister ? 'Create your account' : 'Welcome back',
+                          _isRegister
+                              ? strings.authCreateTitle
+                              : strings.authWelcomeBack,
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -158,15 +166,15 @@ class _AuthScreenState extends State<AuthScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _isRegister
-                              ? 'Save your licenses and progress on this device.'
-                              : 'Sign in to continue with your LICENSIA account.',
+                              ? strings.authCreateSubtitle
+                              : strings.authLoginSubtitle,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
                         if (_error != null) ...[
                           const SizedBox(height: 16),
-                          ErrorBanner(message: _error!),
+                          ErrorBanner(message: strings.authError(_error!)),
                         ],
                         const SizedBox(height: 20),
                         TextFormField(
@@ -174,17 +182,21 @@ class _AuthScreenState extends State<AuthScreen> {
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
-                            prefixIcon: Icon(Icons.mail_outline_rounded),
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: strings.emailLabel,
+                            prefixIcon: const Icon(Icons.mail_outline_rounded),
+                            border: const OutlineInputBorder(),
                           ),
                           validator: (value) {
                             if (_isRegister) {
-                              return AuthService.validateEmail(value ?? '');
+                              final error =
+                                  AuthService.validateEmail(value ?? '');
+                              return error == null
+                                  ? null
+                                  : strings.authError(error);
                             }
                             return (value ?? '').trim().isEmpty
-                                ? 'Email is required.'
+                                ? strings.emailRequired
                                 : null;
                           },
                         ),
@@ -203,13 +215,13 @@ class _AuthScreenState extends State<AuthScreen> {
                           onFieldSubmitted:
                               _isRegister ? null : (_) => _submit(),
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: strings.passwordLabel,
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
                               tooltip: _obscurePassword
-                                  ? 'Show password'
-                                  : 'Hide password',
+                                  ? strings.showPassword
+                                  : strings.hidePassword,
                               onPressed: () => setState(
                                 () => _obscurePassword = !_obscurePassword,
                               ),
@@ -222,10 +234,12 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           validator: (value) {
                             final password = value ?? '';
-                            if (password.isEmpty) return 'Password is required.';
+                            if (password.isEmpty) {
+                              return strings.passwordRequired;
+                            }
                             if (_isRegister &&
                                 !PasswordPolicy.isStrong(password)) {
-                              return PasswordPolicy.summary;
+                              return strings.passwordSummary;
                             }
                             return null;
                           },
@@ -245,14 +259,14 @@ class _AuthScreenState extends State<AuthScreen> {
                             autofillHints: const [AutofillHints.newPassword],
                             onFieldSubmitted: (_) => _submit(),
                             decoration: InputDecoration(
-                              labelText: 'Confirm password',
+                              labelText: strings.confirmPasswordLabel,
                               prefixIcon:
                                   const Icon(Icons.lock_outline_rounded),
                               border: const OutlineInputBorder(),
                               suffixIcon: IconButton(
                                 tooltip: _obscureConfirm
-                                    ? 'Show password'
-                                    : 'Hide password',
+                                    ? strings.showPassword
+                                    : strings.hidePassword,
                                 onPressed: () => setState(
                                   () => _obscureConfirm = !_obscureConfirm,
                                 ),
@@ -265,7 +279,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                             validator: (value) {
                               if ((value ?? '') != _passwordController.text) {
-                                return 'Passwords do not match.';
+                                return strings.passwordsDoNotMatch;
                               }
                               return null;
                             },
@@ -275,7 +289,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             alignment: Alignment.centerRight,
                             child: TextButton(
                               onPressed: _busy ? null : _openReset,
-                              child: const Text('Forgot password?'),
+                              child: Text(strings.forgotPassword),
                             ),
                           ),
                         ],
@@ -291,7 +305,9 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                                 )
                               : Text(
-                                  _isRegister ? 'Create account' : 'Sign in',
+                                  _isRegister
+                                      ? strings.createAccount
+                                      : strings.signIn,
                                 ),
                         ),
                         const SizedBox(height: 12),
@@ -301,8 +317,8 @@ class _AuthScreenState extends State<AuthScreen> {
                           children: [
                             Text(
                               _isRegister
-                                  ? 'Already have an account?'
-                                  : "Don't have an account?",
+                                  ? strings.alreadyHaveAccount
+                                  : strings.dontHaveAccount,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -316,7 +332,9 @@ class _AuthScreenState extends State<AuthScreen> {
                                             : _AuthMode.register,
                                       ),
                               child: Text(
-                                _isRegister ? 'Sign in' : 'Create one',
+                                _isRegister
+                                    ? strings.signIn
+                                    : strings.createOne,
                               ),
                             ),
                           ],
@@ -341,17 +359,15 @@ Future<void> _showRecoveryCodeDialog(BuildContext context, String code) {
     builder: (dialogContext) {
       final theme = Theme.of(dialogContext);
       final scheme = theme.colorScheme;
+      final strings = AppStrings.of(dialogContext);
       return AlertDialog(
         icon: const Icon(Icons.key_rounded),
-        title: const Text('Save your recovery code'),
+        title: Text(strings.recoveryTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Use this one-time code to reset your password if you forget '
-              'it. It will not be shown again.',
-            ),
+            Text(strings.recoveryMessage),
             const SizedBox(height: 16),
             Container(
               width: double.infinity,
@@ -376,12 +392,12 @@ Future<void> _showRecoveryCodeDialog(BuildContext context, String code) {
                   await Clipboard.setData(ClipboardData(text: code));
                   if (dialogContext.mounted) {
                     ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      const SnackBar(content: Text('Recovery code copied.')),
+                      SnackBar(content: Text(strings.recoveryCopied)),
                     );
                   }
                 },
                 icon: const Icon(Icons.copy_rounded, size: 18),
-                label: const Text('Copy'),
+                label: Text(strings.copy),
               ),
             ),
           ],
@@ -389,7 +405,7 @@ Future<void> _showRecoveryCodeDialog(BuildContext context, String code) {
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('I have saved it'),
+            child: Text(strings.recoverySaved),
           ),
         ],
       );

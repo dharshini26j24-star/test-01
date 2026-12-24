@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_strings.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/language_menu_button.dart';
 import 'account_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,59 +15,60 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
-  static const List<_Section> _sections = [
-    _Section(
-      icon: Icons.home_rounded,
-      title: 'Welcome to LICENSIA',
-      message: 'Start by exploring copyright basics or choosing a license.',
-    ),
-    _Section(
-      icon: Icons.menu_book_rounded,
-      title: 'Learn',
-      message: 'Plain-language lessons on copyright and Creative Commons.',
-    ),
-    _Section(
-      icon: Icons.balance_rounded,
-      title: 'Licenses',
-      message: 'Compare licenses and find the right one for your work.',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     const accountIndex = 3;
+    final strings = AppStrings.of(context);
+    final sections = [
+      _Section(
+        icon: Icons.home_rounded,
+        title: strings.homeTitle,
+        message: strings.homeMessage,
+      ),
+      _Section(
+        icon: Icons.menu_book_rounded,
+        title: strings.learnTitle,
+        message: strings.learnMessage,
+      ),
+      _Section(
+        icon: Icons.balance_rounded,
+        title: strings.licensesTitle,
+        message: strings.licensesMessage,
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
         title: const BrandLockup(markSize: 32),
+        actions: const [LanguageMenuButton()],
       ),
       body: _index == accountIndex
           ? const AccountTab()
-          : _SectionPlaceholder(section: _sections[_index]),
+          : _SectionPlaceholder(section: sections[_index]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (value) => setState(() => _index = value),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: strings.navHome,
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book_rounded),
-            label: 'Learn',
+            icon: const Icon(Icons.menu_book_outlined),
+            selectedIcon: const Icon(Icons.menu_book_rounded),
+            label: strings.navLearn,
           ),
           NavigationDestination(
-            icon: Icon(Icons.balance_outlined),
-            selectedIcon: Icon(Icons.balance_rounded),
-            label: 'Licenses',
+            icon: const Icon(Icons.balance_outlined),
+            selectedIcon: const Icon(Icons.balance_rounded),
+            label: strings.navLicenses,
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Account',
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(Icons.person_rounded),
+            label: strings.navAccount,
           ),
         ],
       ),
