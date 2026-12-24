@@ -4,6 +4,7 @@ import '../l10n/app_strings.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/language_menu_button.dart';
 import 'account_tab.dart';
+import 'learn_tab.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -45,7 +46,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: _index == accountIndex
           ? const AccountTab()
-          : _SectionPlaceholder(section: sections[_index]),
+          : _index == 1
+              ? const LearnTab()
+              : _SectionPlaceholder(section: sections[_index]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (value) => setState(() => _index = value),

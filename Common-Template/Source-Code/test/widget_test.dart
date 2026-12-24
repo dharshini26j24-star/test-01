@@ -35,8 +35,8 @@ void main() {
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
-    expect(find.text('Plain-language lessons on copyright and Creative Commons.'),
-        findsOneWidget);
+    expect(find.text('Legal awareness check'), findsOneWidget);
+    expect(find.text('Start assessment'), findsOneWidget);
   });
 
   testWidgets('welcome screen lays out on a narrow phone width',
@@ -94,5 +94,53 @@ void main() {
 
     expect(find.text('உங்கள் கணக்கு'), findsOneWidget);
     expect(find.text('உள்நுழையவும் அல்லது கணக்கை உருவாக்கவும்'), findsOneWidget);
+  });
+
+  testWidgets('initial assessment builds a personalized learning path',
+      (tester) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Legal awareness check'), findsOneWidget);
+    await tester.tap(find.text('Start assessment'));
+    await tester.pumpAndSettle();
+
+    Future<void> answer(String option) async {
+      final finder = find.text(option);
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await answer('Only after you register it with a copyright office');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    await answer('Copyright infringement');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    await answer('CC0');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    await answer('Text, Audio, Software, Link');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    await answer('It has no views online');
+    await tester.tap(find.text('See my results'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 / 5'), findsOneWidget);
+    expect(find.text('Beginner'), findsOneWidget);
+    expect(find.text('Your personalized learning path'), findsOneWidget);
+    expect(find.text('Copyright basics'), findsOneWidget);
+    expect(find.text('Public domain'), findsOneWidget);
   });
 }

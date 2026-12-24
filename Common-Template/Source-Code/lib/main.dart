@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_strings.dart';
 import 'screens/welcome_screen.dart';
+import 'services/assessment_scope.dart';
+import 'services/assessment_service.dart';
 import 'services/auth_scope.dart';
 import 'services/auth_service.dart';
 import 'services/locale_controller.dart';
@@ -16,15 +18,22 @@ Future<void> main() async {
     LicensiaApp(
       authService: AuthService(prefs),
       localeController: LocaleController(prefs),
+      assessmentService: AssessmentService(prefs),
     ),
   );
 }
 
 class LicensiaApp extends StatefulWidget {
-  const LicensiaApp({super.key, required this.authService, this.localeController});
+  const LicensiaApp({
+    super.key,
+    required this.authService,
+    this.localeController,
+    this.assessmentService,
+  });
 
   final AuthService authService;
   final LocaleController? localeController;
+  final AssessmentService? assessmentService;
 
   @override
   State<LicensiaApp> createState() => _LicensiaAppState();
@@ -33,6 +42,8 @@ class LicensiaApp extends StatefulWidget {
 class _LicensiaAppState extends State<LicensiaApp> {
   late final LocaleController _localeController =
       widget.localeController ?? LocaleController();
+  late final AssessmentService _assessmentService =
+      widget.assessmentService ?? AssessmentService();
   late final bool _ownsController = widget.localeController == null;
 
   @override
@@ -47,24 +58,27 @@ class _LicensiaAppState extends State<LicensiaApp> {
       auth: widget.authService,
       child: LocaleScope(
         controller: _localeController,
-        child: ListenableBuilder(
-          listenable: _localeController,
-          builder: (context, _) {
-            return MaterialApp(
-              title: 'LICENSIA',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.light(),
-              darkTheme: AppTheme.dark(),
-              themeMode: ThemeMode.system,
-              locale: _localeController.locale,
-              supportedLocales: LocaleController.supportedLocales,
-              localizationsDelegates: [
-                AppStrings.delegate,
-                ...GlobalMaterialLocalizations.delegates,
-              ],
-              home: const WelcomeScreen(),
-            );
-          },
+        child: AssessmentScope(
+          service: _assessmentService,
+          child: ListenableBuilder(
+            listenable: _localeController,
+            builder: (context, _) {
+              return MaterialApp(
+                title: 'LICENSIA',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.light(),
+                darkTheme: AppTheme.dark(),
+                themeMode: ThemeMode.system,
+                locale: _localeController.locale,
+                supportedLocales: LocaleController.supportedLocales,
+                localizationsDelegates: [
+                  AppStrings.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                home: const WelcomeScreen(),
+              );
+            },
+          ),
         ),
       ),
     );

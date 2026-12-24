@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/assessment.dart';
 import '../services/auth_service.dart';
 import '../utils/password_policy.dart';
 
@@ -357,6 +358,241 @@ class AppStrings {
         return _s(
           'Invalid email or recovery code.',
           'தவறான மின்னஞ்சல் அல்லது மீட்டெடுப்புக் குறியீடு.',
+        );
+    }
+  }
+
+  // Initial legal awareness assessment
+  String get assessmentTitle =>
+      _s('Legal awareness check', 'சட்ட விழிப்புணர்வு சோதனை');
+
+  String get assessmentIntro => _s(
+        'Answer 5 quick questions so we can personalize your learning path.',
+        'உங்கள் கற்றல் பாதையை தனிப்பயனாக்க 5 சிறிய கேள்விகளுக்கு '
+            'பதிலளியுங்கள்.',
+      );
+
+  String get assessmentCovers => _s(
+        'Covers copyright basics, fair use, Creative Commons, attribution and '
+            'the public domain.',
+        'பதிப்புரிமை அடிப்படைகள், நியாயமான பயன்பாடு, கிரியேட்டிவ் காமன்ஸ், '
+            'நன்றி கூறுதல் மற்றும் பொது உரிமை ஆகியவை அடங்கும்.',
+      );
+
+  String get startAssessment => _s('Start assessment', 'சோதனையைத் தொடங்கு');
+
+  String questionOf(int current, int total) =>
+      _s('Question $current of $total', 'கேள்வி $current / $total');
+
+  String get previousQuestion => _s('Back', 'முந்தையது');
+
+  String get nextQuestion => _s('Next', 'அடுத்தது');
+
+  String get seeResults => _s('See my results', 'என் முடிவுகளைக் காண்க');
+
+  String get yourAwarenessScore =>
+      _s('Your awareness score', 'உங்கள் விழிப்புணர்வு மதிப்பெண்');
+
+  String get levelBeginner => _s('Beginner', 'தொடக்கநிலை');
+
+  String get levelBeginnerDesc => _s(
+        'A great start — focus on the basics first.',
+        'நல்ல தொடக்கம் — முதலில் அடிப்படைகளில் கவனம் செலுத்துங்கள்.',
+      );
+
+  String get levelDeveloping => _s('Developing', 'வளர்ந்து வரும்');
+
+  String get levelDevelopingDesc => _s(
+        'You know some basics. Strengthen the topics you missed.',
+        'சில அடிப்படைகள் தெரியும். தவறவிட்ட தலைப்புகளை வலுப்படுத்துங்கள்.',
+      );
+
+  String get levelConfident => _s('Confident', 'நம்பிக்கையான');
+
+  String get levelConfidentDesc => _s(
+        'Strong awareness! Keep exploring to stay sharp.',
+        'வலுவான விழிப்புணர்வு! தொடர்ந்து அறிந்து கொள்ளுங்கள்.',
+      );
+
+  String get personalizedLearningTitle =>
+      _s('Your personalized learning path', 'உங்கள் தனிப்பயன் கற்றல் பாதை');
+
+  String get personalizedLearningIntro => _s(
+        'Based on your answers, start with these topics:',
+        'உங்கள் பதில்களின் அடிப்படையில், இந்த தலைப்புகளில் தொடங்குங்கள்:',
+      );
+
+  String get allCorrectMessage => _s(
+        'You answered everything correctly. Review these topics to keep your '
+            'knowledge fresh:',
+        'அனைத்திற்கும் சரியாக பதிலளித்தீர்கள். உங்கள் அறிவை புதுப்பிக்க '
+            'இந்த தலைப்புகளை மீண்டும் பாருங்கள்:',
+      );
+
+  String get retakeAssessment =>
+      _s('Retake assessment', 'சோதனையை மீண்டும் எடு');
+
+  String assessmentQuestion(String id) {
+    switch (id) {
+      case 'q1':
+        return _s(
+          'When is a work automatically protected by copyright?',
+          'ஒரு படைப்பு எப்போது தானாகவே பதிப்புரிமை பாதுகாப்பைப் பெறுகிறது?',
+        );
+      case 'q2':
+        return _s(
+          'Using a short quote from a book for teaching is usually an example '
+              'of:',
+          'கற்பித்தலுக்காக ஒரு புத்தகத்திலிருந்து சிறு மேற்கோளைப் '
+              'பயன்படுத்துவது பொதுவாக எதற்கு எடுத்துக்காட்டு?',
+        );
+      case 'q3':
+        return _s(
+          'Which Creative Commons license requires you to credit the creator '
+              'and share adaptations under the same license?',
+          'உருவாக்கியவருக்கு நன்றி கூறி, மாற்றியமைப்புகளை அதே உரிமத்தில் '
+              'பகிர வேண்டிய கிரியேட்டிவ் காமன்ஸ் உரிமம் எது?',
+        );
+      case 'q4':
+        return _s(
+          'What does the TASL attribution format stand for?',
+          'TASL நன்றி உரை வடிவம் எதைக் குறிக்கிறது?',
+        );
+      case 'q5':
+        return _s(
+          'A work enters the public domain when:',
+          'ஒரு படைப்பு பொது உரிமைக்கு (public domain) வருவது எப்போது?',
+        );
+      default:
+        return '';
+    }
+  }
+
+  String assessmentOption(String id, int index) {
+    switch ('$id:$index') {
+      case 'q1:0':
+        return _s(
+          'Only after you register it with a copyright office',
+          'பதிப்புரிமை அலுவலகத்தில் பதிவு செய்த பிறகு மட்டுமே',
+        );
+      case 'q1:1':
+        return _s(
+          'As soon as it is created and fixed in a tangible form',
+          'உருவாக்கப்பட்டு ஏதாவது வடிவில் பதிவு செய்யப்பட்டவுடன்',
+        );
+      case 'q1:2':
+        return _s(
+          'Only if it has a © symbol',
+          '© குறியீடு இருந்தால் மட்டுமே',
+        );
+      case 'q1:3':
+        return _s(
+          'Only when it is published online',
+          'இணையத்தில் வெளியிடப்பட்டால் மட்டுமே',
+        );
+      case 'q2:0':
+        return _s('Copyright infringement', 'பதிப்புரிமை மீறல்');
+      case 'q2:1':
+        return _s('Fair use', 'நியாயமான பயன்பாடு');
+      case 'q2:2':
+        return _s('Public domain', 'பொது உரிமை');
+      case 'q2:3':
+        return _s('Plagiarism', 'இலக்கியத் திருட்டு');
+      case 'q3:0':
+        return 'CC0';
+      case 'q3:1':
+        return 'CC BY';
+      case 'q3:2':
+        return 'CC BY-SA';
+      case 'q3:3':
+        return 'CC BY-ND';
+      case 'q4:0':
+        return _s(
+          'Title, Author, Source, License',
+          'தலைப்பு, ஆசிரியர், மூலம், உரிமம்',
+        );
+      case 'q4:1':
+        return _s(
+          'Text, Audio, Software, Link',
+          'உரை, ஒலி, மென்பொருள், இணைப்பு',
+        );
+      case 'q4:2':
+        return _s(
+          'Terms, Access, Share, Law',
+          'விதிகள், அணுகல், பங்கு, சட்டம்',
+        );
+      case 'q4:3':
+        return _s(
+          'Type, Artist, Site, Limit',
+          'வகை, கலைஞர், தளம், வரம்பு',
+        );
+      case 'q5:0':
+        return _s(
+          'It has no views online',
+          'இணையத்தில் பார்வைகள் இல்லாதபோது',
+        );
+      case 'q5:1':
+        return _s(
+          'Its copyright expires or the creator waives it',
+          'பதிப்புரிமைக் காலம் முடிந்தபோது அல்லது உருவாக்கியவர் அதைத் '
+              'துறந்தபோது',
+        );
+      case 'q5:2':
+        return _s(
+          'It is free to download',
+          'இலவசமாகப் பதிவிறக்கக் கிடைக்கும்போது',
+        );
+      case 'q5:3':
+        return _s(
+          'It is posted on social media',
+          'சமூக வலைத்தளத்தில் பகிரப்படும்போது',
+        );
+      default:
+        return '';
+    }
+  }
+
+  String assessmentTopic(AssessmentTopic topic) {
+    switch (topic) {
+      case AssessmentTopic.copyrightBasics:
+        return _s('Copyright basics', 'பதிப்புரிமை அடிப்படைகள்');
+      case AssessmentTopic.fairUse:
+        return _s('Fair use', 'நியாயமான பயன்பாடு');
+      case AssessmentTopic.creativeCommons:
+        return _s('Creative Commons licenses', 'கிரியேட்டிவ் காமன்ஸ் உரிமங்கள்');
+      case AssessmentTopic.attribution:
+        return _s('Giving credit', 'நன்றி கூறுதல்');
+      case AssessmentTopic.publicDomain:
+        return _s('Public domain', 'பொது உரிமை');
+    }
+  }
+
+  String assessmentTopicDescription(AssessmentTopic topic) {
+    switch (topic) {
+      case AssessmentTopic.copyrightBasics:
+        return _s(
+          'What copyright protects and how it starts.',
+          'பதிப்புரிமை எதைப் பாதுகாக்கிறது, எப்படித் தொடங்குகிறது.',
+        );
+      case AssessmentTopic.fairUse:
+        return _s(
+          "When limited use of others' work is allowed.",
+          'பிறர் படைப்பை எந்த அளவில் பயன்படுத்தலாம்.',
+        );
+      case AssessmentTopic.creativeCommons:
+        return _s(
+          'How CC licenses let creators share on their terms.',
+          'CC உரிமங்கள் உருவாக்குநர்கள் தங்கள் விதிகளில் பகிர உதவுகின்றன.',
+        );
+      case AssessmentTopic.attribution:
+        return _s(
+          'How to write a correct TASL attribution.',
+          'சரியான TASL நன்றி உரையை எழுதுவது எப்படி.',
+        );
+      case AssessmentTopic.publicDomain:
+        return _s(
+          'Works free from copyright and how they get there.',
+          'பதிப்புரிமை இல்லாத படைப்புகள், அவை எவ்வாறு பொது உரிமைக்கு வருகின்றன.',
         );
     }
   }
