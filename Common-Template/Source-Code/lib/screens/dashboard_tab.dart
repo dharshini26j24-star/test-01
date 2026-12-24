@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/certification_content.dart';
 import '../l10n/app_strings.dart';
 import '../models/assessment.dart';
 import '../services/assessment_scope.dart';
 import '../services/progress_scope.dart';
 import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
+import 'certification_hub_screen.dart';
 
 /// Personalized learning dashboard shown on the Home tab.
 class DashboardTab extends StatelessWidget {
@@ -61,6 +63,8 @@ class DashboardTab extends StatelessWidget {
                   progress: progress,
                   onOpenLearn: onOpenLearn,
                 ),
+                const SizedBox(height: 22),
+                const _CertificationSummaryCard(),
                 const SizedBox(height: 28),
                 _RecommendationsSection(
                   result: result,
@@ -408,6 +412,108 @@ class _LevelCard extends StatelessWidget {
                 onPressed: onOpenLearn,
                 icon: const Icon(Icons.menu_book_rounded),
                 label: Text(strings.dashboardOpenLearningPath),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CertificationSummaryCard extends StatelessWidget {
+  const _CertificationSummaryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final strings = AppStrings.of(context);
+    final assessment = AssessmentScope.of(context);
+    final total = kCertificationAssessments.length;
+    final earned = assessment.certifiedCount;
+
+    return Card(
+      color: scheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _IconBadge(
+                  icon: Icons.workspace_premium_rounded,
+                  color: AppTheme.amber,
+                  size: 52,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.certDashboardTitle,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        strings.certDashboardMessage,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    strings.certEarnedCount(earned, total),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$earned / $total',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: AppTheme.amber,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: total == 0 ? 0 : earned / total,
+                minHeight: 8,
+                color: AppTheme.amber,
+                backgroundColor: AppTheme.amber.withValues(alpha: 0.16),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CertificationHubScreen(),
+                  ),
+                ),
+                icon: const Icon(Icons.emoji_events_rounded),
+                label: Text(strings.certDashboardOpen),
               ),
             ),
           ],

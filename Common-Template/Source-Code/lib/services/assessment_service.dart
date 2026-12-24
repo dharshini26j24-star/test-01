@@ -3,9 +3,12 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/certification_content.dart';
 import '../models/assessment.dart';
+import '../models/certification.dart';
 
-/// Stores the latest legal awareness assessment result and quiz history.
+/// Stores the latest legal awareness assessment result, quiz history and
+/// best certification assessment attempts.
 class AssessmentService extends ChangeNotifier {
   AssessmentService([this._prefs]) {
     _load();
@@ -13,11 +16,14 @@ class AssessmentService extends ChangeNotifier {
 
   static const String storageKey = 'licensia.assessment.result';
   static const String historyKey = 'licensia.assessment.history';
+  static const String certificationKey = 'licensia.certification.results';
   static const int maxHistory = 20;
 
   final SharedPreferences? _prefs;
   AssessmentResult? _result;
   List<AssessmentResult> _history = <AssessmentResult>[];
+  final Map<CertificationLevel, CertificationAttempt> _certifications =
+      <CertificationLevel, CertificationAttempt>{};
 
   AssessmentResult? get result => _result;
 
@@ -35,6 +41,58 @@ class AssessmentService extends ChangeNotifier {
       if (attempt.score > best) best = attempt.score;
     }
     return best;
+  }
+
+  /// Best stored attempt for a certification level, if it has been taken.
+  CertificationAttempt? certificationFor(CertificationLevel level) =>
+      _certifications[level];
+
+  bool isCertified(CertificationLevel level) =>
+      _certifications[level]?.passed ?? false;
+
+  int get certifiedCount =>
+      CertificationLevel.values.where((level) => isCertified(level)).length;
+
+  /// Beginner is open to everyone; each later level needs the previous pass.
+  bool isCertificationUnlocked(CertificationLevel level) {
+    switch (level) {
+      case CertificationLevel.beginner:
+        return true;
+      case CertificationLevel.intermediate:
+        return isCertified(CertificationLevel.beginner);
+      case CertificationLevel.finalCertification:
+        return isCertified(CertificationLevel.beginner) &&
+            isCertified(CertificationLevel.intermediate);
+    }
+  }
+
+  /// Scores a certification attempt and stores it when it beats the previous
+  /// best score for that level.
+  Future<CertificationAttempt> submitCertification(
+    CertificationLevel level,
+    Map<String, int> selectedIndices,
+  ) async {
+    final assessment = certificationAssessmentFor(level);
+    var score = 0;
+    for (final question in assessment.questions) {
+      if (selectedIndices[question.id] == question.correctIndex) score++;
+    }
+
+    final attempt = CertificationAttempt(
+      level: level,
+      score: score,
+      total: assessment.total,
+      passed: assessment.isPassed(score),
+      completedAt: DateTime.now(),
+    );
+
+    final previous = _certifications[level];
+    if (previous == null || attempt.score >= previous.score) {
+      _certifications[level] = attempt;
+    }
+    notifyListeners();
+    await _saveCertifications();
+    return attempt;
   }
 
   Future<AssessmentResult> submit(Map<String, int> selectedIndices) async {
@@ -75,14 +133,30 @@ class AssessmentService extends ChangeNotifier {
   Future<void> reset() async {
     _result = null;
     _history = <AssessmentResult>[];
+    _certifications.clear();
     notifyListeners();
     await _prefs?.remove(storageKey);
     await _prefs?.remove(historyKey);
+    await _prefs?.remove(certificationKey);
+  }
+
+  Future<void> _saveCertifications() async {
+    await _prefs?.setString(
+      certificationKey,
+      jsonEncode(
+        _certifications.values
+            .map((attempt) => attempt.toJson())
+            .toList(growable: false),
+      ),
+    );
   }
 
   void _load() {
     _result = _decodeResult(_prefs?.getString(storageKey));
     _history = _decodeHistory(_prefs?.getString(historyKey));
+    _certifications.addAll(
+      _decodeCertifications(_prefs?.getString(certificationKey)),
+    );
 
     // Older installs only stored the latest result, so seed history from it.
     if (_history.isEmpty && _result != null) {
@@ -126,5 +200,29 @@ class AssessmentService extends ChangeNotifier {
       // Corrupt history is ignored rather than blocking the assessment.
     }
     return <AssessmentResult>[];
+  }
+
+  static Map<CertificationLevel, CertificationAttempt> _decodeCertifications(
+    String? raw,
+  ) {
+    final attempts = <CertificationLevel, CertificationAttempt>{};
+    if (raw == null || raw.isEmpty) return attempts;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        for (final item in decoded) {
+          if (item is! Map<String, dynamic>) continue;
+          final attempt = CertificationAttempt.fromJson(item);
+          if (attempt == null) continue;
+          final existing = attempts[attempt.level];
+          if (existing == null || attempt.score >= existing.score) {
+            attempts[attempt.level] = attempt;
+          }
+        }
+      }
+    } catch (_) {
+      // Corrupt certification data is ignored rather than blocking the app.
+    }
+    return attempts;
   }
 }

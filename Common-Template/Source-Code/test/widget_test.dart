@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:licensia/data/certification_content.dart';
 import 'package:licensia/main.dart';
+import 'package:licensia/models/certification.dart';
 import 'package:licensia/services/assessment_service.dart';
 import 'package:licensia/services/auth_service.dart';
 import 'package:licensia/services/locale_controller.dart';
@@ -38,6 +40,38 @@ Map<String, dynamic> _attempt({
   'incorrectTopics': incorrectTopics,
   'completedAt': completedAt.toIso8601String(),
 };
+
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _completeCertification(
+  WidgetTester tester,
+  CertificationAssessment assessment,
+  String languageCode, {
+  int wrongCount = 0,
+}) async {
+  for (var i = 0; i < assessment.questions.length; i++) {
+    final question = assessment.questions[i];
+    final optionIndex = i < wrongCount
+        ? (question.correctIndex + 1) % question.options.length
+        : question.correctIndex;
+    await _tapVisible(
+      tester,
+      find.text(question.options[optionIndex].resolve(languageCode)),
+    );
+    final isLast = i == assessment.questions.length - 1;
+    final label = isLast
+        ? (languageCode == 'ta'
+              ? 'மதிப்பீட்டைச் சமர்ப்பி'
+              : 'Submit assessment')
+        : (languageCode == 'ta' ? 'அடுத்தது' : 'Next');
+    await _tapVisible(tester, find.text(label));
+  }
+}
 
 void main() {
   setUp(() {
@@ -1144,6 +1178,173 @@ void main() {
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(find.text('வினா 2 / 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('certification path unlocks three levels and awards badges', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Certifications'), findsOneWidget);
+    expect(find.text('0 of 3 certifications earned'), findsOneWidget);
+    await _tapVisible(tester, find.text('Open certification path'));
+
+    expect(find.text('Earn your LICENSIA certifications'), findsOneWidget);
+    expect(find.text('Beginner certification'), findsOneWidget);
+    expect(find.text('Intermediate certification'), findsOneWidget);
+    expect(find.text('Final certification'), findsOneWidget);
+    expect(
+      find.textContaining('Pass the Intermediate to unlock'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Pass the Final certification to unlock'),
+      findsOneWidget,
+    );
+    expect(find.text('Start assessment'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('Start assessment'));
+    expect(find.text('Question 1 of 5'), findsOneWidget);
+    expect(find.text('Pass mark: 4 / 5'), findsOneWidget);
+    expect(
+      find.text(
+        'A photographer takes an original photo and posts it online. When '
+        'does copyright protect the photo?',
+      ),
+      findsOneWidget,
+    );
+
+    final beginner = certificationAssessmentFor(CertificationLevel.beginner);
+    await _completeCertification(tester, beginner, 'en', wrongCount: 2);
+
+    expect(find.text('Not passed yet'), findsOneWidget);
+    expect(find.text('60%'), findsOneWidget);
+    expect(find.text('3 / 5 correct'), findsOneWidget);
+    expect(
+      find.text(
+        'You need 4 of 5 correct to pass. Review the explanations and try '
+        'again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('CORRECT ANSWER'), findsNWidgets(2));
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Certificate earned'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('Try again'));
+    expect(find.text('Question 1 of 5'), findsOneWidget);
+    await _completeCertification(tester, beginner, 'en');
+
+    expect(find.text('Assessment passed!'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('5 / 5 correct'), findsOneWidget);
+    expect(find.text('Certificate earned'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Well done — certification earned: Beginner certification.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(
+      tester,
+      find.text('Continue: Intermediate certification'),
+    );
+    expect(find.text('Question 1 of 6'), findsOneWidget);
+
+    final intermediate = certificationAssessmentFor(
+      CertificationLevel.intermediate,
+    );
+    await _completeCertification(tester, intermediate, 'en');
+    expect(find.text('6 / 6 correct'), findsOneWidget);
+
+    await _tapVisible(tester, find.text('Continue: Final certification'));
+    expect(find.text('Question 1 of 10'), findsOneWidget);
+
+    final finalAssessment = certificationAssessmentFor(
+      CertificationLevel.finalCertification,
+    );
+    await _completeCertification(tester, finalAssessment, 'en');
+    expect(find.text('10 / 10 correct'), findsOneWidget);
+    expect(
+      find.text('Final certification earned — you completed the full path!'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Continue:'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('Back to certification path'));
+    expect(find.text('3 of 3 certifications earned'), findsOneWidget);
+    expect(find.text('Certified'), findsNWidgets(3));
+    expect(find.text('Retake'), findsNWidgets(3));
+    expect(find.text('Locked'), findsNothing);
+    expect(find.textContaining('unlock this assessment'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('certification path fits a narrow phone in Tamil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('சான்றிதழ் மதிப்பீடுகள்'), findsOneWidget);
+    await _tapVisible(tester, find.text('சான்றிதழ் பாதையைத் திற'));
+
+    expect(
+      find.text('உங்கள் LICENSIA சான்றிதழ்களைப் பெறுங்கள்'),
+      findsOneWidget,
+    );
+    expect(find.text('3 சான்றிதழ்களில் 0 பெற்றுவிட்டீர்கள்'), findsOneWidget);
+    expect(find.text('தொடக்கநிலைச் சான்றிதழ்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('மதிப்பீட்டைத் தொடங்கு'));
+    expect(find.text('வினா 1 / 5'), findsOneWidget);
+    expect(find.text('தேர்ச்சி மதிப்பெண்: 4 / 5'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final beginner = certificationAssessmentFor(CertificationLevel.beginner);
+    await _completeCertification(tester, beginner, 'ta');
+
+    expect(find.text('மதிப்பீட்டில் தேர்ச்சி!'), findsOneWidget);
+    expect(find.text('5-இல் 5 சரி'), findsOneWidget);
+    expect(find.text('சான்றிதழ் கிடைத்தது'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(tester, find.text('சான்றிதழ் பாதைக்குத் திரும்பு'));
+    expect(find.text('3 சான்றிதழ்களில் 1 பெற்றுவிட்டீர்கள்'), findsOneWidget);
+    expect(find.text('சான்றளிக்கப்பட்டது'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

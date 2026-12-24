@@ -10,6 +10,7 @@ import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/learning_visuals.dart';
 import 'assessment_screen.dart';
+import 'certification_hub_screen.dart';
 import 'copyright_basics_screen.dart';
 import 'creative_commons_screen.dart';
 import 'lesson_screen.dart';
@@ -48,6 +49,8 @@ class LearnTab extends StatelessWidget {
                 const _GuideBanner(kind: _GuideKind.taslAttribution),
                 const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.practiceQuizzes),
+                const SizedBox(height: 12),
+                const _GuideBanner(kind: _GuideKind.certification),
                 const SizedBox(height: 24),
                 _ModulesHeader(
                   modules: kLearningModules.length,
@@ -259,6 +262,7 @@ enum _GuideKind {
   publicDomain,
   taslAttribution,
   practiceQuizzes,
+  certification,
 }
 
 class _GuideBanner extends StatelessWidget {
@@ -327,6 +331,15 @@ class _GuideBanner extends StatelessWidget {
         accent = scheme.primary;
         cardColor = scheme.primaryContainer.withValues(alpha: 0.35);
         pageBuilder = (_) => const QuizHubScreen();
+      case _GuideKind.certification:
+        iconData = Icons.workspace_premium_rounded;
+        title = strings.certBannerTitle;
+        subtitle = strings.certBannerSubtitle;
+        buttonLabel = strings.certBannerButton;
+        buttonIcon = Icons.emoji_events_rounded;
+        accent = AppTheme.amber;
+        cardColor = AppTheme.amber.withValues(alpha: 0.12);
+        pageBuilder = (_) => const CertificationHubScreen();
     }
 
     final icon = Container(

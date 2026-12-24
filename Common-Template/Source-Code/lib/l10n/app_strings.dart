@@ -1164,6 +1164,116 @@ class AppStrings {
 
   String get quizResultsSummary => _s('Your result', 'உங்கள் முடிவு');
 
+  // Certification assessments
+  String get certBannerTitle =>
+      _s('Certification assessments', 'சான்றிதழ் மதிப்பீடுகள்');
+
+  String get certBannerSubtitle => _s(
+    'Earn Beginner, Intermediate and Final certification badges.',
+    'தொடக்கநிலை, இடைநிலை மற்றும் இறுதிச் சான்றிதழ் பதக்கங்களைப் பெறுங்கள்.',
+  );
+
+  String get certBannerButton =>
+      _s('Open certification path', 'சான்றிதழ் பாதையைத் திற');
+
+  String get certHubTitle => _s('Certification path', 'சான்றிதழ் பாதை');
+
+  String get certHubHeadline => _s(
+    'Earn your LICENSIA certifications',
+    'உங்கள் LICENSIA சான்றிதழ்களைப் பெறுங்கள்',
+  );
+
+  String get certHubIntro => _s(
+    'Pass three assessments in order: Beginner, Intermediate and Final '
+        'certification. Each pass unlocks the next level, and your progress is '
+        'saved on this device.',
+    'தொடக்கநிலை, இடைநிலை மற்றும் இறுதிச் சான்றிதழ் என மூன்று மதிப்பீடுகளை '
+        'வரிசையாக வெற்றி பெறுங்கள். ஒவ்வொரு வெற்றியும் அடுத்த நிலையைத் '
+        'திறக்கும்; உங்கள் முன்னேற்றம் இந்தச் சாதனத்தில் சேமிக்கப்படும்.',
+  );
+
+  String certEarnedCount(int earned, int total) => _s(
+    '$earned of $total certifications earned',
+    '$total சான்றிதழ்களில் $earned பெற்றுவிட்டீர்கள்',
+  );
+
+  String certPassMark(int pass, int total) =>
+      _s('Pass mark: $pass / $total', 'தேர்ச்சி மதிப்பெண்: $pass / $total');
+
+  String certQuestionCount(int count) =>
+      _s('$count questions', '$count வினாக்கள்');
+
+  String get certStartButton => _s('Start assessment', 'மதிப்பீட்டைத் தொடங்கு');
+
+  String get certRetakeButton => _s('Retake', 'மீண்டும் எடு');
+
+  String get certLocked => _s('Locked', 'பூட்டப்பட்டது');
+
+  String get certCertified => _s('Certified', 'சான்றளிக்கப்பட்டது');
+
+  String get certAvailable => _s('Available', 'கிடைக்கிறது');
+
+  String certUnlockHint(String level) => _s(
+    'Pass the $level to unlock this assessment.',
+    'இந்த மதிப்பீட்டைத் திறக்க $level-இல் தேர்ச்சி பெறுங்கள்.',
+  );
+
+  String certBestScore(int score, int total) =>
+      _s('Best score: $score / $total', 'சிறந்த மதிப்பெண்: $score / $total');
+
+  String get certSubmitButton =>
+      _s('Submit assessment', 'மதிப்பீட்டைச் சமர்ப்பி');
+
+  String get certPassedTitle =>
+      _s('Assessment passed!', 'மதிப்பீட்டில் தேர்ச்சி!');
+
+  String get certFailedTitle =>
+      _s('Not passed yet', 'இன்னும் தேர்ச்சி பெறவில்லை');
+
+  String certPassedMessage(String level) => _s(
+    'Well done — certification earned: $level.',
+    'வாழ்த்துகள் — பெற்ற சான்றிதழ்: $level.',
+  );
+
+  String certFailedMessage(int pass, int total) => _s(
+    'You need $pass of $total correct to pass. Review the explanations and '
+        'try again.',
+    'தேர்ச்சி பெற $total-இல் $pass சரியான விடைகள் தேவை. விளக்கங்களைப் '
+        'படித்து மீண்டும் முயலுங்கள்.',
+  );
+
+  String get certFinalEarned => _s(
+    'Final certification earned — you completed the full path!',
+    'இறுதிச் சான்றிதழ் கிடைத்தது — முழுப் பாதையையும் முடித்துவிட்டீர்கள்!',
+  );
+
+  String get certCertificateTitle =>
+      _s('Certificate earned', 'சான்றிதழ் கிடைத்தது');
+
+  String certCertificateBody(String level, int score, int total) => _s(
+    'You passed the $level assessment with $score / $total correct.',
+    '$level மதிப்பீட்டில் $total-இல் $score சரியாகப் பதிலளித்துத் தேர்ச்சி '
+        'பெற்றீர்கள்.',
+  );
+
+  String get certBackToPath =>
+      _s('Back to certification path', 'சான்றிதழ் பாதைக்குத் திரும்பு');
+
+  String certContinueWith(String title) =>
+      _s('Continue: $title', 'தொடரவும்: $title');
+
+  String get certDashboardTitle => _s('Certifications', 'சான்றிதழ்கள்');
+
+  String get certDashboardMessage => _s(
+    'Pass the Beginner, Intermediate and Final assessments to earn all three '
+        'badges.',
+    'மூன்று பதக்கங்களையும் பெற தொடக்கநிலை, இடைநிலை மற்றும் இறுதி '
+        'மதிப்பீடுகளில் தேர்ச்சி பெறுங்கள்.',
+  );
+
+  String get certDashboardOpen =>
+      _s('Open certification path', 'சான்றிதழ் பாதையைத் திற');
+
   // Learning modules and lessons
   String get learningModulesTitle => _s('Learning modules', 'கற்றல் தொகுதிகள்');
 
