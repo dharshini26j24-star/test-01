@@ -18,6 +18,7 @@ import 'public_domain_guide_screen.dart';
 import 'quiz_hub_screen.dart';
 import 'search_screen.dart';
 import 'tasl_guide_screen.dart';
+import 'glossary_screen.dart';
 
 class LearnTab extends StatelessWidget {
   const LearnTab({super.key});
@@ -48,6 +49,8 @@ class LearnTab extends StatelessWidget {
                   _PathSummary(result: result),
                 const SizedBox(height: 20),
                 const _GuideBanner(kind: _GuideKind.copyrightBasics),
+                const SizedBox(height: 12),
+                const _GuideBanner(kind: _GuideKind.glossary),
                 const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.creativeCommons),
                 const SizedBox(height: 12),
@@ -340,6 +343,7 @@ class _PathSummary extends StatelessWidget {
 
 enum _GuideKind {
   copyrightBasics,
+  glossary,
   creativeCommons,
   publicDomain,
   taslAttribution,
@@ -377,6 +381,15 @@ class _GuideBanner extends StatelessWidget {
         accent = scheme.primary;
         cardColor = scheme.primaryContainer.withValues(alpha: 0.45);
         pageBuilder = (_) => const CopyrightBasicsScreen();
+      case _GuideKind.glossary:
+        iconData = Icons.menu_book_rounded;
+        title = strings.glossaryBannerTitle;
+        subtitle = strings.glossaryBannerSubtitle;
+        buttonLabel = strings.glossaryBannerButton;
+        buttonIcon = Icons.library_books_rounded;
+        accent = scheme.secondary;
+        cardColor = scheme.secondaryContainer.withValues(alpha: 0.5);
+        pageBuilder = (_) => const GlossaryScreen();
       case _GuideKind.creativeCommons:
         iconData = Icons.public_rounded;
         title = strings.ccGuideTitle;

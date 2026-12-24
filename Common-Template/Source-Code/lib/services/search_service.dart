@@ -1,8 +1,8 @@
-import '../data/copyright_basics_content.dart';
 import '../data/creative_commons_content.dart';
+import '../data/glossary_content.dart';
 import '../data/learning_content.dart';
-import '../models/copyright_basics.dart';
 import '../models/creative_commons.dart';
+import '../models/glossary.dart';
 import '../models/learning.dart';
 import '../models/search.dart';
 
@@ -204,7 +204,7 @@ class SearchService {
     for (final license in kCcLicenses) {
       entries.add(_licenseEntry(license));
     }
-    for (final term in kCopyrightTerms) {
+    for (final term in kGlossaryTerms) {
       entries.add(_termEntry(term));
     }
     return entries;
@@ -292,7 +292,7 @@ class SearchService {
     );
   }
 
-  static SearchEntry _termEntry(CopyrightTerm term) {
+  static SearchEntry _termEntry(GlossaryTerm term) {
     return SearchEntry(
       id: 'term:${term.id}',
       targetId: term.id,
@@ -308,6 +308,7 @@ class SearchService {
         'copyright term',
         'definition',
         term.id.replaceAll('-', ' '),
+        ...term.aliases,
         if (term.id == 'creative-commons') ...['license', 'licence'],
       ],
     );

@@ -6,8 +6,8 @@ import '../models/search.dart';
 import '../services/search_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/language_menu_button.dart';
-import 'copyright_basics_screen.dart';
 import 'creative_commons_screen.dart';
+import 'glossary_screen.dart';
 import 'lesson_screen.dart';
 
 /// Offline search across lessons, Creative Commons licences and legal terms.
@@ -62,9 +62,7 @@ class _SearchScreenState extends State<SearchScreen> {
       SearchCategory.license => CreativeCommonsGuideScreen(
         focusLicenseId: entry.targetId,
       ),
-      SearchCategory.legalTerm => CopyrightBasicsScreen(
-        focusTermId: entry.targetId,
-      ),
+      SearchCategory.legalTerm => GlossaryScreen(focusTermId: entry.targetId),
     };
     if (page == null) return;
     FocusScope.of(context).unfocus();

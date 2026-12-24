@@ -204,7 +204,7 @@ void main() {
     expect(find.text('Search LICENSIA'), findsOneWidget);
     expect(find.text('Find what you need'), findsOneWidget);
     expect(
-      find.text('11 lessons · 6 licenses · 12 legal terms'),
+      find.text('11 lessons · 6 licenses · 30 legal terms'),
       findsOneWidget,
     );
     expect(find.widgetWithText(ActionChip, 'Fair use'), findsOneWidget);
@@ -227,12 +227,13 @@ void main() {
 
     await _tapVisible(tester, find.text('Fair use / fair dealing'));
     expect(find.text('Search match'), findsOneWidget);
-    expect(find.text('Fair use / fair dealing'), findsOneWidget);
-    expect(find.text('Fair use / fair dealing').hitTestable(), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Fair use / fair dealing')).dy,
-      lessThan(400),
-    );
+    expect(find.text('Legal glossary'), findsOneWidget);
+    final fairUseTitle = find.byKey(const ValueKey('glossary-title-fair-use'));
+    expect(fairUseTitle, findsOneWidget);
+    expect(fairUseTitle.hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(fairUseTitle).dy, lessThan(400));
+    expect(find.text('Simple definition'), findsNWidgets(30));
+    expect(find.text('Real-world example'), findsNWidgets(30));
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byType(BackButton));
@@ -342,7 +343,7 @@ void main() {
     await _tapVisible(tester, find.text('LICENSIA-வில் தேடுங்கள்'));
     expect(find.text('உங்களுக்குத் தேவையானதைக் கண்டறியுங்கள்'), findsOneWidget);
     expect(
-      find.text('11 பாடங்கள் · 6 உரிமங்கள் · 12 சட்டச் சொற்கள்'),
+      find.text('11 பாடங்கள் · 6 உரிமங்கள் · 30 சட்டச் சொற்கள்'),
       findsOneWidget,
     );
     expect(
@@ -374,17 +375,209 @@ void main() {
       find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை'),
     );
     expect(find.text('தேடல் பொருத்தம்'), findsOneWidget);
-    expect(find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை')).dy,
-      lessThan(400),
+    final fairUseTamilTitle = find.byKey(
+      const ValueKey('glossary-title-fair-use'),
     );
+    expect(fairUseTamilTitle, findsOneWidget);
+    expect(fairUseTamilTitle.hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(fairUseTamilTitle).dy, lessThan(400));
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('1 முடிவு'), findsOneWidget);
     expect(find.text('நியாயமான பயன்பாடு / நியாயமான கையாளுகை'), findsOneWidget);
+  });
+
+  testWidgets('legal glossary filters terms and follows related links', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Legal glossary'), findsOneWidget);
+    await _tapVisible(tester, find.text('Open glossary'));
+
+    expect(find.text('Legal glossary'), findsOneWidget);
+    expect(
+      find.text('Copyright and legal terms, explained simply'),
+      findsOneWidget,
+    );
+    expect(find.text('30 terms'), findsNWidgets(2));
+    expect(find.widgetWithText(ChoiceChip, 'All terms'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Fundamentals'), findsOneWidget);
+    expect(
+      find.widgetWithText(ChoiceChip, 'Rights & ownership'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(ChoiceChip, 'Using & sharing'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Licensing'), findsOneWidget);
+    expect(find.text('Simple definition'), findsNWidgets(30));
+    expect(find.text('Real-world example'), findsNWidgets(30));
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byType(TextField), 'royalty');
+    await tester.pumpAndSettle();
+    expect(find.text('1 term'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('glossary-title-royalty')),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('A payment made to a copyright owner'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('glossary-title-copyright')),
+      findsNothing,
+    );
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('30 terms'), findsNWidgets(2));
+
+    await tester.enterText(find.byType(TextField), 'zzzzzz');
+    await tester.pumpAndSettle();
+    expect(find.text('0 terms'), findsOneWidget);
+    expect(find.text('No glossary terms found'), findsOneWidget);
+    await _tapVisible(
+      tester,
+      find.widgetWithText(OutlinedButton, 'Clear filters'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('30 terms'), findsNWidgets(2));
+
+    await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'Licensing'));
+    await tester.pumpAndSettle();
+    expect(find.text('9 terms'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('glossary-title-royalty')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('glossary-title-copyright')),
+      findsNothing,
+    );
+
+    await _tapVisible(
+      tester,
+      find.byKey(const ValueKey('glossary-related-royalty-copyright-owner')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Search match'), findsOneWidget);
+    final ownerTitle = find.byKey(
+      const ValueKey('glossary-title-copyright-owner'),
+    );
+    expect(ownerTitle, findsOneWidget);
+    expect(ownerTitle.hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(ownerTitle).dy, lessThan(400));
+    expect(find.text('30 terms'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('search opens a glossary-only term with highlight', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'droit moral');
+    await tester.pumpAndSettle();
+    expect(find.text('1 result'), findsOneWidget);
+    expect(find.text('Legal term'), findsOneWidget);
+    await _tapVisible(tester, find.text('Moral rights'));
+
+    expect(find.text('Legal glossary'), findsOneWidget);
+    expect(find.text('Search match'), findsOneWidget);
+    final title = find.byKey(const ValueKey('glossary-title-moral-rights'));
+    expect(title, findsOneWidget);
+    expect(title.hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(title).dy, lessThan(400));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Search LICENSIA'), findsOneWidget);
+    expect(find.text('1 result'), findsOneWidget);
+  });
+
+  testWidgets('legal glossary fits a narrow phone in Tamil', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('சட்டச் சொல் அகராதி'), findsOneWidget);
+    await _tapVisible(tester, find.text('அகராதியைத் திற'));
+
+    expect(
+      find.text(
+        'பதிப்புரிமை மற்றும் சட்டச் சொற்கள், எளிமையாக விளக்கப்பட்டுள்ளன',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('30 சொற்கள்'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byType(TextField), 'ராயல்டி');
+    await tester.pumpAndSettle();
+    expect(find.text('1 சொல்'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('glossary-title-royalty')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('தேடலை அழி'));
+    await tester.pumpAndSettle();
+    expect(find.text('30 சொற்கள்'), findsNWidgets(2));
+
+    await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'உரிமமிடல்'));
+    await tester.pumpAndSettle();
+    expect(find.text('9 சொற்கள்'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _tapVisible(
+      tester,
+      find.byKey(const ValueKey('glossary-related-royalty-copyright-owner')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('தேடல் பொருத்தம்'), findsOneWidget);
+    final ownerTitle = find.byKey(
+      const ValueKey('glossary-title-copyright-owner'),
+    );
+    expect(ownerTitle, findsOneWidget);
+    expect(ownerTitle.hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(ownerTitle).dy, lessThan(400));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('initial assessment builds a personalized learning path', (

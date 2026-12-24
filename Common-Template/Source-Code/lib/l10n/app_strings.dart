@@ -198,6 +198,70 @@ class AppStrings {
     'பாடங்கள், உரிமங்கள் மற்றும் சட்டச் சொற்களை விரைவாகக் கண்டறியுங்கள்.',
   );
 
+  // Glossary
+  String get glossaryBannerTitle => _s('Legal glossary', 'சட்டச் சொல் அகராதி');
+
+  String get glossaryBannerSubtitle => _s(
+    'Explore 30 copyright, sharing and licensing terms in plain language.',
+    'பதிப்புரிமை, பகிர்வு மற்றும் உரிமமிடல் தொடர்பான 30 சொற்களை எளிய '
+        'மொழியில் அறியுங்கள்.',
+  );
+
+  String get glossaryBannerButton => _s('Open glossary', 'அகராதியைத் திற');
+
+  String get glossaryTitle => _s('Legal glossary', 'சட்டச் சொல் அகராதி');
+
+  String get glossaryHeadline => _s(
+    'Copyright and legal terms, explained simply',
+    'பதிப்புரிமை மற்றும் சட்டச் சொற்கள், எளிமையாக விளக்கப்பட்டுள்ளன',
+  );
+
+  String get glossaryIntro => _s(
+    'From attribution to orphan works, browse plain-language definitions and '
+        'real-world examples for the terms you meet when sharing and '
+        'licensing creative work.',
+    'நன்றி கூறுதல் முதல் அனாதைப் படைப்புகள் வரை, படைப்புகளைப் பகிர்ந்தும் '
+        'உரிமமிட்டும் போது சந்திக்கும் சொற்களுக்கு எளிய விளக்கங்களையும் '
+        'நடைமுறை எடுத்துக்காட்டுகளையும் இங்கே காணலாம்.',
+  );
+
+  String get glossarySearchHint =>
+      _s('Filter glossary terms', 'அகராதிச் சொற்களை வடிகட்டுங்கள்');
+
+  String get glossaryFilterAll => _s('All terms', 'அனைத்துச் சொற்கள்');
+
+  String get glossaryCategoryFundamentals => _s('Fundamentals', 'அடிப்படைகள்');
+
+  String get glossaryCategoryRights =>
+      _s('Rights & ownership', 'உரிமைகள் & உடைமை');
+
+  String get glossaryCategoryUsing =>
+      _s('Using & sharing', 'பயன்பாடு & பகிர்வு');
+
+  String get glossaryCategoryLicensing => _s('Licensing', 'உரிமமிடல்');
+
+  String glossaryTermCount(int count) => count == 1
+      ? _s('1 term', '1 சொல்')
+      : _s('$count terms', '$count சொற்கள்');
+
+  String get glossaryDefinitionLabel =>
+      _s('Simple definition', 'எளிய விளக்கம்');
+
+  String get glossaryExampleLabel =>
+      _s('Real-world example', 'நடைமுறை எடுத்துக்காட்டு');
+
+  String get glossaryRelatedTitle => _s('Related terms', 'தொடர்புடைய சொற்கள்');
+
+  String get glossaryNoResultsTitle =>
+      _s('No glossary terms found', 'அகராதிச் சொற்கள் எதுவும் கிடைக்கவில்லை');
+
+  String get glossaryNoResultsBody => _s(
+    'Try a shorter word or choose a different category.',
+    'சிறிய சொல்லை முயற்சிக்கவும் அல்லது வேறு வகையைத் தேர்ந்தெடுக்கவும்.',
+  );
+
+  String get glossaryClearFilters => _s('Clear filters', 'வடிகட்டிகளை அழி');
+
   // Account
   String get accountTitle => _s('Your account', 'உங்கள் கணக்கு');
 

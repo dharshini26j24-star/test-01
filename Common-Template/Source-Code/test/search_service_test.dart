@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:licensia/data/copyright_basics_content.dart';
 import 'package:licensia/data/creative_commons_content.dart';
+import 'package:licensia/data/glossary_content.dart';
 import 'package:licensia/data/learning_content.dart';
 import 'package:licensia/models/search.dart';
 import 'package:licensia/services/search_service.dart';
@@ -28,11 +28,11 @@ void main() {
     expect(ids, hasLength(service.entries.length));
     expect(counts[SearchCategory.lesson], kAllLessons.length);
     expect(counts[SearchCategory.license], kCcLicenses.length);
-    expect(counts[SearchCategory.legalTerm], kCopyrightTerms.length);
+    expect(counts[SearchCategory.legalTerm], kGlossaryTerms.length);
     expect(
       service.entries,
       hasLength(
-        kAllLessons.length + kCcLicenses.length + kCopyrightTerms.length,
+        kAllLessons.length + kCcLicenses.length + kGlossaryTerms.length,
       ),
     );
 
@@ -56,7 +56,7 @@ void main() {
       for (final entry in service.entries)
         if (entry.category == SearchCategory.legalTerm) entry.targetId,
     };
-    expect(termIds, kCopyrightTerms.map((term) => term.id).toSet());
+    expect(termIds, kGlossaryTerms.map((term) => term.id).toSet());
   });
 
   test('ranks fair use lessons and glossary term at the top', () {
@@ -143,9 +143,7 @@ void main() {
   });
 
   test('searches Tamil content and still finds English queries', () {
-    final fairTerm = kCopyrightTerms.firstWhere(
-      (term) => term.id == 'fair-use',
-    );
+    final fairTerm = kGlossaryTerms.firstWhere((term) => term.id == 'fair-use');
     final tamilResults = service.search(fairTerm.term.ta, languageCode: 'ta');
     expect(
       tamilResults.map((result) => result.entry.id),
@@ -193,7 +191,7 @@ void main() {
       (result) => result.entry.id == 'term:copyright',
     );
     expect(copyright.excerpt.toLowerCase(), contains('anika'));
-    final definition = kCopyrightTerms
+    final definition = kGlossaryTerms
         .firstWhere((term) => term.id == 'copyright')
         .definition
         .en;
@@ -204,5 +202,35 @@ void main() {
         .search('Fixation', languageCode: 'en')
         .firstWhere((result) => result.entry.id == 'term:fixation');
     expect(fixation.excerpt, contains('fixed'));
+  });
+
+  test('finds glossary-only terms, aliases and Tamil queries', () {
+    final royalty = service.search('royalty', languageCode: 'en');
+    expect(royalty.first.entry.id, 'term:royalty');
+    expect(royalty.first.entry.category, SearchCategory.legalTerm);
+
+    final orphanTerm = kGlossaryTerms.firstWhere(
+      (term) => term.id == 'orphan-work',
+    );
+    final tamil = service.search(orphanTerm.term.ta, languageCode: 'ta');
+    expect(
+      tamil.map((result) => result.entry.id),
+      contains('term:orphan-work'),
+    );
+
+    for (final alias in ['fair dealing', 'droit moral', 'takedown']) {
+      final results = service.search(
+        alias,
+        languageCode: 'en',
+        category: SearchCategory.legalTerm,
+      );
+      expect(results, isNotEmpty, reason: alias);
+      expect(
+        results.every(
+          (result) => result.entry.category == SearchCategory.legalTerm,
+        ),
+        isTrue,
+      );
+    }
   });
 }
