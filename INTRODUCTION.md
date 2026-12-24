@@ -105,4 +105,31 @@ The solution works as a **web app and Android app**, supports **multiple languag
 
 > LICENSIA provides educational information, not legal advice.
 
+---
+
+## Prompt 5 — Project Objective
+
+**Our main objective is to create legal awareness for everyone.**
+
+LICENSIA aims to make basic copyright and licensing knowledge accessible to every person who creates, shares, or uses content online — regardless of age, background, language, or income.
+
+### Objectives
+
+- **Make copyright understandable** — explain copyright and licensing in plain language that non-lawyers can follow.
+- **Reach everyone** — support multiple languages, screen readers, low-bandwidth connections, and offline use on Android.
+- **Prevent accidental infringement** — help people recognise what they may and may not reuse before they share it.
+- **Encourage open sharing** — make it easy for creators to choose a Creative Commons license and share their work on their own terms.
+- **Teach correct attribution** — show users how to credit creators properly so reuse is fair and lawful.
+- **Build lasting awareness** — use short lessons, practical tools, and quizzes so the knowledge stays with users.
+- **Support education** — give students, teachers, and everyday internet users a free, reliable learning resource.
+
+### Success looks like
+
+- A user can explain what a Creative Commons license allows after using the app.
+- A creator can choose and apply a license to their own work in a few minutes.
+- A user can check whether content is reusable and generate a correct attribution.
+- People rely less on guesswork and more on clear, practical knowledge when sharing content online.
+
+> LICENSIA provides educational information, not legal advice.
+
 
