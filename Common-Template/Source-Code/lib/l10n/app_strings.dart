@@ -400,16 +400,16 @@ class AppStrings {
         'நல்ல தொடக்கம் — முதலில் அடிப்படைகளில் கவனம் செலுத்துங்கள்.',
       );
 
-  String get levelDeveloping => _s('Developing', 'வளர்ந்து வரும்');
+  String get levelIntermediate => _s('Intermediate', 'இடைநிலை');
 
-  String get levelDevelopingDesc => _s(
-        'You know some basics. Strengthen the topics you missed.',
-        'சில அடிப்படைகள் தெரியும். தவறவிட்ட தலைப்புகளை வலுப்படுத்துங்கள்.',
+  String get levelIntermediateDesc => _s(
+        'You have a good foundation. Strengthen the topics you missed.',
+        'உங்களுக்கு நல்ல அடித்தளம் உள்ளது. தவறவிட்ட தலைப்புகளை வலுப்படுத்துங்கள்.',
       );
 
-  String get levelConfident => _s('Confident', 'நம்பிக்கையான');
+  String get levelAdvanced => _s('Advanced', 'மேம்பட்ட நிலை');
 
-  String get levelConfidentDesc => _s(
+  String get levelAdvancedDesc => _s(
         'Strong awareness! Keep exploring to stay sharp.',
         'வலுவான விழிப்புணர்வு! தொடர்ந்து அறிந்து கொள்ளுங்கள்.',
       );

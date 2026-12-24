@@ -103,10 +103,10 @@ class _PersonalizedPath extends StatelessWidget {
     switch (result.level) {
       case AssessmentLevel.beginner:
         return strings.levelBeginner;
-      case AssessmentLevel.developing:
-        return strings.levelDeveloping;
-      case AssessmentLevel.confident:
-        return strings.levelConfident;
+      case AssessmentLevel.intermediate:
+        return strings.levelIntermediate;
+      case AssessmentLevel.advanced:
+        return strings.levelAdvanced;
     }
   }
 
@@ -114,10 +114,10 @@ class _PersonalizedPath extends StatelessWidget {
     switch (result.level) {
       case AssessmentLevel.beginner:
         return strings.levelBeginnerDesc;
-      case AssessmentLevel.developing:
-        return strings.levelDevelopingDesc;
-      case AssessmentLevel.confident:
-        return strings.levelConfidentDesc;
+      case AssessmentLevel.intermediate:
+        return strings.levelIntermediateDesc;
+      case AssessmentLevel.advanced:
+        return strings.levelAdvancedDesc;
     }
   }
 

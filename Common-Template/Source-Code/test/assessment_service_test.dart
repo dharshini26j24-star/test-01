@@ -26,7 +26,7 @@ void main() {
 
     expect(result.score, 3);
     expect(result.total, 5);
-    expect(result.level, AssessmentLevel.developing);
+    expect(result.level, AssessmentLevel.intermediate);
     expect(
       result.incorrectTopics,
       {AssessmentTopic.fairUse, AssessmentTopic.attribution},
@@ -42,7 +42,7 @@ void main() {
     expect(restored.incorrectTopics, result.incorrectTopics);
   });
 
-  test('all-correct result is confident and recommends a full review',
+  test('all-correct result is advanced and recommends a full review',
       () async {
     final service = AssessmentService();
     final result = await service.submit({
@@ -54,9 +54,30 @@ void main() {
     });
 
     expect(result.score, 5);
-    expect(result.level, AssessmentLevel.confident);
+    expect(result.level, AssessmentLevel.advanced);
     expect(result.incorrectTopics, isEmpty);
     expect(result.recommendedTopics, AssessmentTopic.values);
+  });
+
+  test('score bands map to beginner, intermediate and advanced levels', () {
+    AssessmentResult resultFor(int score) => AssessmentResult(
+          score: score,
+          total: 5,
+          incorrectTopics: const {},
+          completedAt: DateTime(2026),
+        );
+
+    for (final score in [0, 1, 2]) {
+      expect(resultFor(score).level, AssessmentLevel.beginner, reason: '$score');
+    }
+    for (final score in [3, 4]) {
+      expect(
+        resultFor(score).level,
+        AssessmentLevel.intermediate,
+        reason: '$score',
+      );
+    }
+    expect(resultFor(5).level, AssessmentLevel.advanced);
   });
 
   test('reset clears the stored result', () async {

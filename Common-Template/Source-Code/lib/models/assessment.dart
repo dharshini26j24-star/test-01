@@ -7,8 +7,8 @@ enum AssessmentTopic {
   publicDomain,
 }
 
-/// Overall awareness band derived from the assessment score.
-enum AssessmentLevel { beginner, developing, confident }
+/// Overall awareness level derived from the assessment score.
+enum AssessmentLevel { beginner, intermediate, advanced }
 
 class AssessmentQuestion {
   const AssessmentQuestion({
@@ -65,9 +65,17 @@ class AssessmentResult {
 
   double get ratio => total == 0 ? 0 : score / total;
 
+  /// Minimum score ratio for the intermediate level (3 of 5 correct).
+  static const double intermediateThreshold = 0.6;
+
+  /// Minimum score ratio for the advanced level (all questions correct).
+  static const double advancedThreshold = 1.0;
+
+  /// Classifies the user from their score:
+  /// 0–2 correct = beginner, 3–4 = intermediate, 5 = advanced.
   AssessmentLevel get level {
-    if (ratio >= 1) return AssessmentLevel.confident;
-    if (ratio >= 0.6) return AssessmentLevel.developing;
+    if (ratio >= advancedThreshold) return AssessmentLevel.advanced;
+    if (ratio >= intermediateThreshold) return AssessmentLevel.intermediate;
     return AssessmentLevel.beginner;
   }
 

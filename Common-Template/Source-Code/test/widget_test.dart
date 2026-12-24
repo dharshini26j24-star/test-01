@@ -1,14 +1,20 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:licensia/main.dart';
+import 'package:licensia/services/assessment_service.dart';
 import 'package:licensia/services/auth_service.dart';
 import 'package:licensia/services/locale_controller.dart';
 
-Future<LicensiaApp> _buildApp() async {
+Future<LicensiaApp> _buildApp({AssessmentService? assessmentService}) async {
   final prefs = await SharedPreferences.getInstance();
-  return LicensiaApp(authService: AuthService(prefs, iterations: 500));
+  return LicensiaApp(
+    authService: AuthService(prefs, iterations: 500),
+    assessmentService: assessmentService,
+  );
 }
 
 void main() {
@@ -142,5 +148,56 @@ void main() {
     expect(find.text('Your personalized learning path'), findsOneWidget);
     expect(find.text('Copyright basics'), findsOneWidget);
     expect(find.text('Public domain'), findsOneWidget);
+  });
+
+  testWidgets('learn tab shows Intermediate for a score of 4', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      AssessmentService.storageKey: jsonEncode({
+        'score': 4,
+        'total': 5,
+        'incorrectTopics': ['publicDomain'],
+        'completedAt': DateTime(2026).toIso8601String(),
+      }),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      await _buildApp(assessmentService: AssessmentService(prefs)),
+    );
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 / 5'), findsOneWidget);
+    expect(find.text('Intermediate'), findsOneWidget);
+    expect(find.text('Public domain'), findsOneWidget);
+  });
+
+  testWidgets('learn tab shows Advanced for a perfect score', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      AssessmentService.storageKey: jsonEncode({
+        'score': 5,
+        'total': 5,
+        'incorrectTopics': <String>[],
+        'completedAt': DateTime(2026).toIso8601String(),
+      }),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      await _buildApp(assessmentService: AssessmentService(prefs)),
+    );
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('5 / 5'), findsOneWidget);
+    expect(find.text('Advanced'), findsOneWidget);
+    expect(
+      find.textContaining('Review these topics to keep your knowledge fresh'),
+      findsOneWidget,
+    );
   });
 }
