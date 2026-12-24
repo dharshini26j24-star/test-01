@@ -1077,6 +1077,93 @@ class AppStrings {
   String get taslOpenModule =>
       _s('Open Giving Credit module', 'நன்றி கூறுதல் தொகுதியைத் திற');
 
+  // Practice quizzes
+  String get quizBannerTitle =>
+      _s('Practice quizzes', 'பயிற்சி வினாடி வினாக்கள்');
+
+  String get quizBannerSubtitle => _s(
+    'Test your knowledge with instant feedback.',
+    'உடனடி பின்னூட்டத்துடன் உங்கள் அறிவைச் சோதியுங்கள்.',
+  );
+
+  String get quizBannerButton =>
+      _s('Start a quiz', 'வினாடி வினாவைத் தொடங்குங்கள்');
+
+  String get quizHubScreenTitle =>
+      _s('Practice quizzes', 'பயிற்சி வினாடி வினாக்கள்');
+
+  String get quizHubHeadline =>
+      _s('Test what you have learned', 'கற்றதைச் சோதியுங்கள்');
+
+  String get quizHubIntro => _s(
+    'Choose a topic and answer multiple-choice questions. You will see straight '
+        'away whether an answer is right, with a short explanation.',
+    'ஒரு தலைப்பைத் தேர்ந்தெடுத்து பல்தேர்வு வினாக்களுக்குப் பதிலளியுங்கள். '
+        'சரியா தவறா என்பதை உடனே சுருக்கமான விளக்கத்துடன் பார்ப்பீர்கள்.',
+  );
+
+  String quizQuestionCount(int count) =>
+      _s('$count questions', '$count வினாக்கள்');
+
+  String get quizStartButton => _s('Start quiz', 'வினாடியைத் தொடங்கு');
+
+  String quizQuestionOf(int current, int total) =>
+      _s('Question $current of $total', 'வினா $current / $total');
+
+  String get quizCorrectTitle => _s('Correct!', 'சரி!');
+
+  String get quizIncorrectTitle => _s('Not quite', 'சரியில்லை');
+
+  String quizCorrectAnswer(String answer) =>
+      _s('Correct answer: $answer', 'சரியான விடை: $answer');
+
+  String get quizExplanationLabel => _s('Explanation', 'விளக்கம்');
+
+  String get quizNextQuestion => _s('Next question', 'அடுத்த வினா');
+
+  String get quizSeeResults => _s('See results', 'முடிவுகளைப் பார்');
+
+  String get quizResultsTitle => _s('Quiz complete', 'வினாடி முடிந்தது');
+
+  String quizScoreLabel(int score, int total) =>
+      _s('$score / $total correct', '$total-இல் $score சரி');
+
+  String quizScorePercent(int percent) => _s('$percent%', '$percent%');
+
+  String get quizResultPerfect => _s(
+    'Excellent — every answer is correct!',
+    'அருமை — எல்லா விடைகளும் சரி!',
+  );
+
+  String get quizResultGood => _s(
+    'Good work — review the explanations to improve.',
+    'நல்ல முயற்சி — மேலும் மேம்பட விளக்கங்களைப் பாருங்கள்.',
+  );
+
+  String get quizResultKeepPractising => _s(
+    'Keep practising — read the explanations and try again.',
+    'தொடர்ந்து பயிற்சி செய்யுங்கள் — விளக்கங்களைப் படித்து மீண்டும் '
+        'முயலுங்கள்.',
+  );
+
+  String get quizReviewTitle =>
+      _s('Review your answers', 'உங்கள் விடைகளை மீள்பார்வை செய்யுங்கள்');
+
+  String get quizYourAnswer => _s('Your answer', 'உங்கள் விடை');
+
+  String get quizCorrectAnswerLabel => _s('Correct answer', 'சரியான விடை');
+
+  String get quizAnswerCorrect => _s('Correct', 'சரி');
+
+  String get quizAnswerIncorrect => _s('Incorrect', 'தவறு');
+
+  String get quizTryAgain => _s('Try again', 'மீண்டும் முயற்சி செய்');
+
+  String get quizBackToQuizzes =>
+      _s('Back to quizzes', 'வினாடிகளுக்குத் திரும்பு');
+
+  String get quizResultsSummary => _s('Your result', 'உங்கள் முடிவு');
+
   // Learning modules and lessons
   String get learningModulesTitle => _s('Learning modules', 'கற்றல் தொகுதிகள்');
 

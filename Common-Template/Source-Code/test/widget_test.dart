@@ -973,6 +973,180 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('practice quiz gives instant feedback and tracks the score', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Practice quizzes'), findsOneWidget);
+    final startQuiz = find.text('Start a quiz');
+    await tester.ensureVisible(startQuiz);
+    await tester.pumpAndSettle();
+    await tester.tap(startQuiz);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Test what you have learned'), findsOneWidget);
+    expect(find.text('4 questions'), findsNWidgets(6));
+
+    await tester.tap(find.text('Start quiz').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Question 1 of 4'), findsOneWidget);
+    expect(
+      find.text('When does copyright usually start for an original work?'),
+      findsOneWidget,
+    );
+
+    // Correct answer on question 1.
+    await tester.tap(
+      find.text('Automatically when it is fixed in a tangible form'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(
+      find.textContaining('Copyright arises automatically once original'),
+      findsOneWidget,
+    );
+
+    final next = find.text('Next question');
+    await tester.ensureVisible(next);
+    await tester.pumpAndSettle();
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+
+    // Wrong answer on question 2.
+    await tester.tap(find.text('The idea for a new app'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not quite'), findsOneWidget);
+    expect(
+      find.text('Correct answer: C. The exact wording of a poem'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Copyright protects the way an idea is expressed'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(next);
+    await tester.pumpAndSettle();
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+
+    // Correct answers on questions 3 and 4.
+    await tester.tap(
+      find.text(
+        'It is copyright infringement because public performance needs '
+        'permission',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+
+    await tester.ensureVisible(next);
+    await tester.pumpAndSettle();
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.text(
+        'In many countries it lasts the creator’s lifetime plus 70 years, '
+        'but rules vary',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+
+    final seeResults = find.text('See results');
+    await tester.ensureVisible(seeResults);
+    await tester.pumpAndSettle();
+    await tester.tap(seeResults);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quiz complete'), findsOneWidget);
+    expect(find.text('75%'), findsOneWidget);
+    expect(find.text('3 / 4 correct'), findsOneWidget);
+    expect(
+      find.text('Good work — review the explanations to improve.'),
+      findsOneWidget,
+    );
+    expect(find.text('Review your answers'), findsOneWidget);
+    expect(find.text('CORRECT ANSWER'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final tryAgain = find.text('Try again');
+    await tester.ensureVisible(tryAgain);
+    await tester.pumpAndSettle();
+    await tester.tap(tryAgain);
+    await tester.pumpAndSettle();
+    expect(find.text('Question 1 of 4'), findsOneWidget);
+  });
+
+  testWidgets('practice quiz fits a narrow phone in Tamil', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final locale = LocaleController(prefs);
+    await locale.setLocale(const Locale('ta'));
+    await tester.pumpWidget(
+      LicensiaApp(
+        authService: AuthService(prefs, iterations: 500),
+        localeController: locale,
+        assessmentService: AssessmentService(prefs),
+        progressService: ProgressService(prefs),
+      ),
+    );
+
+    final getStarted = find.text('தொடங்குங்கள்');
+    await tester.ensureVisible(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('கற்க'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('பயிற்சி வினாடி வினாக்கள்'), findsOneWidget);
+    final startQuiz = find.text('வினாடி வினாவைத் தொடங்குங்கள்');
+    await tester.ensureVisible(startQuiz);
+    await tester.pumpAndSettle();
+    await tester.tap(startQuiz);
+    await tester.pumpAndSettle();
+
+    expect(find.text('கற்றதைச் சோதியுங்கள்'), findsOneWidget);
+    final start = find.text('வினாடியைத் தொடங்கு').first;
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+
+    expect(find.text('வினா 1 / 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('உறுதியான வடிவில் சேமிக்கப்பட்டவுடன் தானாகவே'));
+    await tester.pumpAndSettle();
+    expect(find.text('சரி!'), findsOneWidget);
+    expect(
+      find.textContaining('அசல் வெளிப்பாடு உறுதியான வடிவில்'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    final next = find.text('அடுத்த வினா');
+    await tester.ensureVisible(next);
+    await tester.pumpAndSettle();
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('வினா 2 / 4'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('lesson reader fits a narrow phone with Tamil content', (
     tester,
   ) async {

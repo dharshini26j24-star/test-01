@@ -14,6 +14,7 @@ import 'copyright_basics_screen.dart';
 import 'creative_commons_screen.dart';
 import 'lesson_screen.dart';
 import 'public_domain_guide_screen.dart';
+import 'quiz_hub_screen.dart';
 import 'tasl_guide_screen.dart';
 
 class LearnTab extends StatelessWidget {
@@ -45,6 +46,8 @@ class LearnTab extends StatelessWidget {
                 const _GuideBanner(kind: _GuideKind.publicDomain),
                 const SizedBox(height: 12),
                 const _GuideBanner(kind: _GuideKind.taslAttribution),
+                const SizedBox(height: 12),
+                const _GuideBanner(kind: _GuideKind.practiceQuizzes),
                 const SizedBox(height: 24),
                 _ModulesHeader(
                   modules: kLearningModules.length,
@@ -255,6 +258,7 @@ enum _GuideKind {
   creativeCommons,
   publicDomain,
   taslAttribution,
+  practiceQuizzes,
 }
 
 class _GuideBanner extends StatelessWidget {
@@ -314,6 +318,15 @@ class _GuideBanner extends StatelessWidget {
         accent = AppTheme.teal;
         cardColor = AppTheme.teal.withValues(alpha: 0.1);
         pageBuilder = (_) => const TaslGuideScreen();
+      case _GuideKind.practiceQuizzes:
+        iconData = Icons.quiz_rounded;
+        title = strings.quizBannerTitle;
+        subtitle = strings.quizBannerSubtitle;
+        buttonLabel = strings.quizBannerButton;
+        buttonIcon = Icons.play_arrow_rounded;
+        accent = scheme.primary;
+        cardColor = scheme.primaryContainer.withValues(alpha: 0.35);
+        pageBuilder = (_) => const QuizHubScreen();
     }
 
     final icon = Container(
