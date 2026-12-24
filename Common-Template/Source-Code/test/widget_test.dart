@@ -1,12 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:licensia/main.dart';
+import 'package:licensia/services/auth_service.dart';
+
+Future<LicensiaApp> _buildApp() async {
+  final prefs = await SharedPreferences.getInstance();
+  return LicensiaApp(authService: AuthService(prefs, iterations: 500));
+}
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('welcome screen shows branding, features and navigation',
       (tester) async {
-    await tester.pumpWidget(const LicensiaApp());
+    await tester.pumpWidget(await _buildApp());
 
     expect(find.text('LICENSIA'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
@@ -34,10 +45,27 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const LicensiaApp());
+    await tester.pumpWidget(await _buildApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Get started'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('account tab opens the sign-in screen when signed out',
+      (tester) async {
+    await tester.pumpWidget(await _buildApp());
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your account'), findsOneWidget);
+
+    await tester.tap(find.text('Sign in or create account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
   });
 }
